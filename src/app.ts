@@ -101,6 +101,19 @@ export function createApp(db: any) {
     }
   });
 
+  // DELETE /api/campaigns/:id — remove a campaign report (campaign + employees + events)
+  app.delete("/api/campaigns/:id", async (req: Request, res: Response) => {
+    try {
+      const id = req.params.id;
+      await db.delete(events).where(eq(events.campaignId, id));
+      await db.delete(employees).where(eq(employees.campaignId, id));
+      await db.delete(campaigns).where(eq(campaigns.id, id));
+      res.json({ ok: true, deleted: id });
+    } catch (e: any) {
+      res.status(500).json({ ok: false, error: String(e?.message || e) });
+    }
+  });
+
   // GET /api/campaigns/:id — one full report
   app.get("/api/campaigns/:id", async (req: Request, res: Response) => {
     try {
