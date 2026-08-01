@@ -1,0 +1,11 @@
+# One-click Render deployment (optional). Or configure manually in the dashboard.
+services:
+  - type: web
+    name: phishguard-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: DATABASE_URL
+        sync: false
