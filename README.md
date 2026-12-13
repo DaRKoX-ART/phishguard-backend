@@ -15,3 +15,7 @@ Build: `npm ci --omit=dev`. Start: `npm start`. Health: `/api/health`.
 AI: `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, `AI_MODEL`. Email: configure Resend HTTPS or SMTP and authorised recipient domains. The email settings page distinguishes provider verification from actual inbox delivery.
 
 The release is prepared and locally tested. Live account access, deployment, DNS/provider setup and inbox acceptance must be completed separately. See `docs/PHASE_6_7_REVIEW.md` and `docs/AI_DESIGN.md`.
+
+## Frontend source
+
+The matching React frontend is included under web/. Run npm ci and npm run build from that folder, then upload dist contents to Hostinger. The root remains the Render backend.
