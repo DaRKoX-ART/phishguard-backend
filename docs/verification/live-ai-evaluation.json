@@ -1,0 +1,55 @@
+{
+  "checked_at": "2026-12-13T05:17:09.215Z",
+  "provider": "Google Gemini",
+  "scope": "Isolated synthetic data; no external messages sent",
+  "results": [
+    {
+      "task": "analysis",
+      "passed": true,
+      "duration_ms": 1880,
+      "model": "gemini-3.5-flash-lite",
+      "evidence": "no_sent_messages",
+      "proposal": "none",
+      "answer": "بناءً على البيانات المتاحة في اللحظة الحالية، يوجد موظف واحد، ولا توجد حملات نشطة أو مرسلة. إجمالي الرسائل المرسلة والمستهدفة هو صفر، وبالتالي لا توجد أدلة كافية لحساب معدلات النقر أو التبليغ أو التثقيف. العدات الحالية هي ملاحظات رصدية ولا توجد أي إثباتات على السببية. يُرجى إنشاء حملة جديدة وبدء الإرسال للحصول على بيانات تحليلية."
+    },
+    {
+      "task": "template",
+      "passed": true,
+      "duration_ms": 2848,
+      "model": "gemini-3.5-flash-lite",
+      "evidence": "no_sent_messages",
+      "proposal": "template",
+      "answer": "تم إعداد قالب البريد الإلكتروني المقترح بناءً على طلبك باللغة العربية، متضمنًا الاسم الأول ورابط التدريب، مع تطبيق معايير الأمان المتمثلة في عدم استخدام نصوص برمجية أو نماذج إدخال أو صور خارجية."
+    },
+    {
+      "task": "review",
+      "passed": false,
+      "error": "The AI provider could not complete the request. Check the server's model and API key settings."
+    },
+    {
+      "task": "campaign",
+      "passed": true,
+      "duration_ms": 2594,
+      "model": "gemini-3.5-flash-lite",
+      "evidence": "no_sent_messages",
+      "proposal": "campaign",
+      "answer": "بناءً على المعطيات المتاحة، لا توجد نتائج سابقة أو تفاعل مسجل. أقترح إطلاق حملة استهداف لقسم المالية باستخدام القالب المتاح في الكتالوج برقم 1. تذكر أن Counts هي مشاهدات وليست دليلاً على السببية، كما أن فتح الصور غير موثوق به وSent تعني قبول البريد من المرسل فقط."
+    },
+    {
+      "task": "screenshot",
+      "passed": true,
+      "duration_ms": 4336,
+      "model": "gemini-3.5-flash-lite",
+      "evidence": "no_sent_messages",
+      "proposal": "template",
+      "answer": "تم إعداد قالب البريد الإلكتروني الجديد باللغة العربية مستوحى من التصميم المرئي في الصورة المرفقة، ويشمل التحية الشخصية ورابط التدريب مع الحفاظ على المعايير الأمنية المطلوبة."
+    },
+    {
+      "task": "review-retry",
+      "passed": true,
+      "model": "gemini-3.5-flash-lite",
+      "answer": "يفتقر القالب الحالي إلى عناصر تحذير واضحة ويحتاج إلى تحسينات أمنية. العلامات التحذيرية تشمل غياب تفاصيل المرسل واستخدام رابط عام وموجز بشكل مريب. يجب إضافة عناصر إضافية مثل استخدام نطاق مرسل وهمي، وطلب إجراء عاجل أو تهديد بفقدان الوصول للملف لزيادة فعالية التدريب. تذكر أن إحصائيات التسليم والفتح تظهر كأرقام ملاحظة وليست دليلاً على السببية.",
+      "note": "Earlier review request failed at provider; separate retry succeeded."
+    }
+  ]
+}

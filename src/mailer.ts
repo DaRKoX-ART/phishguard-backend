@@ -1,0 +1,107 @@
+import nodemailer from "nodemailer";
+import { config } from "./config.ts";
+import { HttpError } from "./http.ts";
+
+export interface Mail { to: string; fromName: string; subject: string; html: string }
+export type Send = (mail: Mail) => Promise<void>;
+
+let sendOverride: Send | undefined;
+let transport: ReturnType<typeof nodemailer.createTransport> | undefined;
+let nextResendSlot = 0;
+
+export const recipientAllowed = (email: string, domains = config.allowedDomains) =>
+  domains.includes(email.slice(email.lastIndexOf("@") + 1).toLowerCase());
+
+export const emailEnabled = () => config.allowedDomains.length > 0 && Boolean(sendOverride || (config.mailProvider === "resend" ? config.resendKey : config.smtp));
+
+/** Lets tests capture mail instead of sending it. */
+export const setSender = (send: Send | undefined) => { sendOverride = send; };
+
+/** Convert embedded template logos to MIME inline attachments for actual email clients. */
+export function inlineImages(html: string) {
+  const attachments: { filename: string; content: Buffer; contentType: string; cid: string }[] = [];
+  const ids = new Map<string, string>();
+  let total = 0;
+  const rendered = html.replace(/src=["'](data:image\/(png|jpeg|gif|webp);base64,([a-z0-9+/=\s]+))["']/gi, (_match, uri, type, base64) => {
+    let cid = ids.get(uri);
+    if (!cid) {
+      const content = Buffer.from(base64, "base64"); total += content.length;
+      if (total > 8_000_000) throw new HttpError(400, "Embedded email images exceed 8 MB");
+      cid = `pg-logo-${attachments.length + 1}@phishguard`;
+      ids.set(uri, cid);
+      attachments.push({ filename: `logo-${attachments.length + 1}.${type}`, content, contentType: `image/${type}`, cid });
+    }
+    return `src="cid:${cid}"`;
+  });
+  return { html: rendered, attachments };
+}
+
+let httpSend: typeof fetch = (input, init) => fetch(input, init);
+export const setMailHttp = (send?: typeof fetch) => { httpSend = send ?? ((input, init) => fetch(input, init)); };
+
+async function resendRequest(path: string, body?: unknown) {
+  let response: Response;
+  try {
+    response = await httpSend(`https://api.resend.com${path}`, {
+      method: body ? "POST" : "GET", signal: AbortSignal.timeout(30000),
+      headers: { Authorization: `Bearer ${config.resendKey}`, "Content-Type": "application/json" },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+  } catch { throw new HttpError(502, "Could not reach the email provider. Check connectivity and try again."); }
+  if (!response.ok) throw new HttpError(response.status === 429 ? 429 : 502,
+    response.status === 429 ? "Email provider limit reached. Try again later." : `Email provider rejected the request (HTTP ${response.status}). Check the key and verified sending domain.`);
+  return response.json();
+}
+
+function smtpTransport() {
+  if (!config.smtp) throw new HttpError(503, "SMTP is not configured");
+  return transport ??= nodemailer.createTransport({
+    host: config.smtp.host, port: config.smtp.port, secure: config.smtp.port === 465,
+    requireTLS: config.smtp.port !== 465,
+    connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000,
+    auth: config.smtp.user ? { user: config.smtp.user, pass: config.smtp.pass } : undefined,
+    pool: true, maxConnections: 5,
+  });
+}
+
+export async function verifyMail() {
+  if (!emailEnabled()) throw new HttpError(503, "Configure an email provider and allowed recipient domains first");
+  if (config.mailProvider === "resend") {
+    const result: any = await resendRequest("/domains");
+    const domain = config.smtpFrom.split("@")[1]?.toLowerCase();
+    if (!result.data?.some((d: any) => d.name === domain && d.status === "verified")) {
+      throw new HttpError(409, "The sender domain is not verified with the email provider yet");
+    }
+    return { provider: "Resend", connection: "verified", senderDomain: domain, inboxDelivery: "not_tested" };
+  }
+  try { await smtpTransport().verify(); }
+  catch { throw new HttpError(502, "SMTP verification failed. Check host, port, credentials and the hosting provider's network restrictions."); }
+  return { provider: "SMTP", connection: "verified", senderDomain: config.smtpFrom.split("@")[1], inboxDelivery: "not_tested" };
+}
+
+export async function sendMail(mail: Mail): Promise<void> {
+  if (!recipientAllowed(mail.to)) throw new Error("Recipient domain is not in ALLOWED_RECIPIENT_DOMAINS");
+  if (sendOverride) return sendOverride(mail);
+  const prepared = inlineImages(mail.html);
+  if (config.mailProvider === "resend") {
+    if (!config.resendKey) throw new HttpError(503, "The email provider API key is missing");
+    // Keep the campaign worker below the provider's low-volume burst limit.
+    const slot = Math.max(Date.now(), nextResendSlot);
+    nextResendSlot = slot + 600;
+    if (slot > Date.now()) await new Promise((resolve) => setTimeout(resolve, slot - Date.now()));
+    await resendRequest("/emails", {
+      from: `${mail.fromName.replace(/[<>\r\n"]/g, "")} <${config.smtpFrom}>`, to: [mail.to], subject: mail.subject,
+      html: prepared.html, headers: { "X-PhishGuard-Simulation": "true" },
+      attachments: prepared.attachments.map((a) => ({ filename: a.filename, content: a.content.toString("base64"), content_type: a.contentType, content_id: a.cid })),
+    });
+    return;
+  }
+  await smtpTransport().sendMail({
+    from: { name: mail.fromName, address: config.smtpFrom },
+    to: mail.to,
+    subject: mail.subject,
+    html: prepared.html,
+    attachments: prepared.attachments,
+    headers: { "X-PhishGuard-Simulation": "true" },
+  });
+}

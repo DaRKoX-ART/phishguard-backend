@@ -1,0 +1,16 @@
+
+> server@1.0.0 test:capacity
+> node test/capacity.ts
+
+{
+  "measured_at": "2026-12-13T15:00:10.393Z",
+  "recipients": 1000,
+  "delivery": "inbox",
+  "database": "in-memory PGlite",
+  "import_ms": 902,
+  "campaign_create_ms": 460,
+  "launch_ms": 38,
+  "report_and_click_ms": 83,
+  "assertions": "passed",
+  "limitation": "Single local batch; does not establish concurrent SMTP throughput, delivery, availability or an SLA."
+}
