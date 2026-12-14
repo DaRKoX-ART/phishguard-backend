@@ -68,7 +68,7 @@ export default function Assistant() {
     pendingRequest.current = new AbortController();
     try {
       const result = await api<Result>("/ai/assist", "POST", { task, message: prompt, language: lang, history: previous,
-        ...(image ? { image } : {}), ...(templateId ? { template_id: templateId } : {}), ...(campaignId ? { campaign_id: campaignId } : {}) }, AbortSignal.any([pendingRequest.current.signal, AbortSignal.timeout(70_000)]));
+        ...(image ? { image } : {}), ...(templateId ? { template_id: templateId } : {}), ...(campaignId ? { campaign_id: campaignId } : {}) }, AbortSignal.any([pendingRequest.current.signal, AbortSignal.timeout(image ? 140_000 : 70_000)]));
       setMessages((m) => [...m, { role: "assistant", content: result.answer, result }]);
       setImage(""); setImageName(""); insights.reload();
     } catch (e) { setError((e as Error).message); setInput(prompt); }

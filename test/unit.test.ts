@@ -5,6 +5,12 @@ import { cleanHtml, fillTemplate, fillText } from "../src/render.ts";
 import { isPhone } from "../src/sms.ts";
 import { csvCell, riskLevel, riskScore } from "../src/stats.ts";
 
+test("email table colours and dimensions survive sanitising while executable attributes do not", () => {
+  const html=cleanHtml('<table width="540" cellpadding="0" cellspacing="0" bgcolor="#ffffff" onclick="alert(1)"><tr><td height="75" bgcolor="#1e2026" valign="middle"><a href="{{link}}" onmouseover="steal()">Open</a></td></tr></table>');
+  for(const value of ['width="540"','cellpadding="0"','cellspacing="0"','bgcolor="#ffffff"','bgcolor="#1e2026"','height="75"','valign="middle"'])assert.ok(html.includes(value));
+  assert.ok(!html.includes("onclick")&&!html.includes("onmouseover"));
+});
+
 test("risk score rises with clicks and submissions and falls with reports", () => {
   assert.equal(riskScore({ sent: 0, clicked: 0, submitted: 0, reported: 0 }), 0);
   assert.equal(riskScore({ sent: 2, clicked: 1, submitted: 0, reported: 0 }), 25);

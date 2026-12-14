@@ -7,7 +7,12 @@ export const escapeHtml = (text: string) =>
 export const cleanHtml = (html: string) =>
   sanitizeHtml(html, {
     allowedTags: [...sanitizeHtml.defaults.allowedTags, "img", "h1", "h2", "span", "font"],
-    allowedAttributes: { "*": ["style", "dir", "align"], a: ["href"], img: ["src", "alt", "width", "height"], font: ["color", "size"] },
+    allowedAttributes: {
+      "*": ["style", "dir", "align"], a: ["href"], img: ["src", "alt", "width", "height"], font: ["color", "size", "face"],
+      table: ["width", "height", "bgcolor", "border", "cellpadding", "cellspacing", "role"],
+      td: ["width", "height", "bgcolor", "valign", "colspan", "rowspan"],
+      th: ["width", "height", "bgcolor", "valign", "colspan", "rowspan"],
+    },
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesByTag: { img: ["http", "https", "data"] },
     transformTags: {

@@ -5,6 +5,7 @@ import { HttpError } from "./http.ts";
 import { cleanHtml } from "./render.ts";
 import { counts } from "./stats.ts";
 import { cropOriginalLogo } from "./imageAssets.ts";
+import { inspectScreenshot } from "./screenshot.ts";
 
 export const aiRequest = z.object({
   task: z.enum(["ask", "analyse", "campaign", "template", "review", "coach"]),
@@ -130,8 +131,9 @@ async function provider(body: Record<string, unknown>) {
       body: JSON.stringify(gemini ? geminiBody(body) : body),
     });
     response = await send();
-    if ([500, 502, 503, 504].includes(response.status)) {
+    for (let retry=0; retry<2 && [500,502,503,504].includes(response.status); retry++) {
       await response.body?.cancel();
+      await new Promise((resolve)=>setTimeout(resolve,1000*(retry+1)));
       response = await send();
     }
   } catch {
@@ -149,6 +151,8 @@ async function provider(body: Record<string, unknown>) {
 }
 
 export async function runAi(request: AiRequest, role: string) {
+  const reference = request.task === "template" && request.image && !request.logo
+    ? await inspectScreenshot(request.image, config.aiModel, provider) : null;
   const snapshot = await aiSnapshot(request.campaign_id);
   let selectedTemplate;
   if (request.template_id) {
@@ -158,10 +162,13 @@ export async function runAi(request: AiRequest, role: string) {
     selectedTemplate.body_html = cleanHtml(selectedTemplate.body_html).replace(/<img\b[^>]*>/gi, "").slice(0, 16000);
   }
   const content: any[] = [{ type: "input_text", text: JSON.stringify({ task: request.task, language: request.language, role,
-    message: request.message, original_logo_available: Boolean(request.logo), snapshot, selected_template: selectedTemplate }) }];
-  if (request.image) content.push({ type: "input_image", image_url: request.image, detail: "auto" });
+    message: request.message, original_logo_available: Boolean(request.logo || reference?.logo), snapshot, selected_template: selectedTemplate,
+    ...(reference ? {reference_measurements:{width_px:reference.focus.width,height_px:reference.focus.height,body_font_px:reference.body_font_px,heading_font_px:reference.heading_font_px,page_background:reference.page_background,email_background:reference.email_background,layout_notes:reference.layout_notes,logo_width_px:reference.logoWidth},
+      original_decorative_assets:reference.assets.map(({marker,description,width})=>({marker,description,width})),
+      reconstruction_rules:"The attached image is already cropped to the email panel. Its measured width is authoritative CSS pixels, NOT 100% of a desktop viewport. Generate one flat email at exactly that width with max-width:100%. Match measured font sizes and spacing. Do not enlarge or modernise it. No added rounded card or border. Put {{original_logo}} directly inside its header table cell with no fixed height, max-height, overflow:hidden, position:absolute or object-fit:cover. Do not repeat the wordmark. Use each original_decorative_assets marker exactly once in the corresponding image position as a plain text node, not an HTML attribute. These are source graphics; do not replace icons with letters or emoji. Do not include the gray page gutter inside the email. Preserve the full footer text and spacing. Replace recipient names with the personalisation placeholder in existing text rather than adding a large greeting."} : {}) }) }];
+  if (request.image) content.push({ type: "input_image", image_url: reference?.focus.image || request.image, detail: "high" });
   const raw: any = await provider({
-    model: config.aiModel, store: false, instructions, max_output_tokens: 6500,
+    model: config.aiModel, store: false, instructions, max_output_tokens: reference ? 10000 : 6500,
     input: [...request.history.map((m) => ({ role: m.role, content: m.content })), { role: "user", content }],
     text: { format: { type: "json_schema", name: "phishguard_assistance", strict: true, schema: z.toJSONSchema(aiAnswer) } },
   });
@@ -175,8 +182,9 @@ export async function runAi(request: AiRequest, role: string) {
   if (request.task !== "template") decoded.template = null;
   if (request.task !== "campaign") decoded.campaign = null;
   if (decoded.template) {
-    const originalLogo = request.logo || (request.image && decoded.template.logo_bounds
+    const originalLogo = request.logo || reference?.logo || (request.image && !reference && decoded.template.logo_bounds
       ? await cropOriginalLogo(request.image, decoded.template.logo_bounds) : null);
+    if(reference){decoded.template.logo_bounds=reference.logo_bounds;decoded.template.logo_text=reference.logo_text;decoded.template.logo_width=reference.logoWidth;}
     decoded.template.body_html = cleanHtml(decoded.template.body_html)
       .replace(/<img\b[^>]*>/gi, "")
       .replace(/url\s*\([^)]*\)/gi, "none");
@@ -189,15 +197,19 @@ export async function runAi(request: AiRequest, role: string) {
     if (!visibleText.includes("{{.FirstName}}") && !visibleText.includes("{{name}}")) {
       const greeting = request.language === "ar" ? "مرحبًا {{.FirstName}}،" : request.language === "he" ? "שלום {{.FirstName}}," : "Hello {{.FirstName}},";
       const paragraph = `<p dir="${request.language === "en" ? "ltr" : "rtl"}" style="padding:12px 24px;font-family:Arial,sans-serif;font-size:16px;line-height:1.6">${greeting}</p>`;
-      decoded.template.body_html = /<body\b[^>]*>/i.test(decoded.template.body_html)
-        ? decoded.template.body_html.replace(/<body\b[^>]*>/i, (tag) => tag + paragraph)
-        : paragraph + decoded.template.body_html;
+      decoded.template.body_html = /<p\b[^>]*>/i.test(decoded.template.body_html)
+        ? decoded.template.body_html.replace(/<p\b[^>]*>/i, (tag) => tag + greeting + " ")
+        : /<\/h[1-6]>/i.test(decoded.template.body_html)
+          ? decoded.template.body_html.replace(/<\/h[1-6]>/i, (tag) => tag + paragraph)
+          : paragraph + decoded.template.body_html;
     }
     // Generated email buttons may navigate only to this application's training link.
     decoded.template.body_html = decoded.template.body_html.replace(/href="[^"]*"/gi, 'href="{{link}}"');
     // Insert trusted source pixels only AFTER model-generated images and URLs were stripped.
     const marker = "{{original_logo}}";
     if (originalLogo) {
+      decoded.template.body_html=decoded.template.body_html.replace(/(<(?:td|div|span)\b[^>]*style=")([^"]*)("[^>]*>\s*\{\{original_logo\}\})/gi,
+        (_all,start:string,style:string,end:string)=>start+style.replace(/(?:^|;)\s*(?:height|max-height|overflow(?:-y)?)\s*:[^;]*/gi,"")+end);
       // Remove a duplicated wordmark only from the same header cell as the crop.
       // Company references elsewhere in the message remain intact.
       if (decoded.template.logo_text.trim()) {
@@ -214,7 +226,19 @@ export async function runAi(request: AiRequest, role: string) {
       }).join("");
       if (!inserted) decoded.template.body_html = logo + decoded.template.body_html;
     } else decoded.template.body_html = decoded.template.body_html.split(marker).join("");
+    for(const asset of reference?.assets??[]){
+      let inserted=false;
+      decoded.template.body_html=decoded.template.body_html.split(/(<[^>]*>)/g).map(part=>{
+        if(part.startsWith("<"))return part.split(asset.marker).join("");
+        if(!inserted&&part.includes(asset.marker)){inserted=true;return part.replace(asset.marker,`<img src="${asset.data}" alt="Email graphic" width="${asset.width}" style="max-width:100%;height:auto;display:inline-block" />`).split(asset.marker).join("");}
+        return part.split(asset.marker).join("");
+      }).join("");
+    }
     decoded.template.body_html = cleanHtml(decoded.template.body_html);
+    if(reference){
+      // Keep screenshot-sized emails screenshot-sized even in a wide preview pane.
+      decoded.template.body_html = `<div style="background:${reference.page_background};padding:0;margin:0"><div style="width:${reference.focus.width}px;max-width:100%;margin:0 auto;background:${reference.email_background};font-family:Arial,sans-serif;font-size:${reference.body_font_px}px">${decoded.template.body_html}</div></div>`;
+    }
     if (request.image && !originalLogo) decoded.suggestions.unshift(request.language === "ar" ? "لم نتمكن من استخراج شعار واضح من الصورة؛ راجع المعاينة أو ارفع صورة أوضح." : request.language === "he" ? "לא זוהה לוגו שניתן לחלץ; בדקו את התצוגה או העלו צילום ברור יותר." : "No usable logo could be extracted. Review the preview or upload a clearer screenshot.");
   }
   if (decoded.campaign) {

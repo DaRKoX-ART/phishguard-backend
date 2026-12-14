@@ -144,15 +144,27 @@ test("screenshot input is forwarded as vision content and template context is bo
 test("screenshot templates automatically embed a cropped logo without a manual logo field", async () => {
   const sharp = (await import("sharp")).default;
   const png = await sharp({ create: { width: 100, height: 100, channels: 3, background: "#3156aa" } }).png().toBuffer();
-  setAiTransport(async () => envelope({ ...answer, template: { name: "Auto", subject: "Auto", sender_name: "Training", difficulty: "easy", landing_title: "Training", red_flags: ["Unexpected request"], logo_bounds: {left:100,top:100,right:500,bottom:300}, logo_text:"NORTHSTAR",logo_width:223, body_html: '<table><tr><td>{{original_logo}}<span>NORTHSTAR</span></td></tr></table><p>NORTHSTAR</p><a href="{{link}}">Open</a>' } }));
+  let calls=0;
+  setAiTransport(async (body) => {
+    calls++;
+    if((body.text as any).format.name === "screenshot_measurements")return envelope({email_bounds:{left:0,top:0,right:800,bottom:1000},logo_bounds:{left:100,top:100,right:500,bottom:300},logo_text:"NORTHSTAR",body_font_px:13,heading_font_px:20,page_background:"#eeeeee",email_background:"#ffffff",layout_notes:"Flat 80px panel"});
+    const input=(body.input as any[]).at(-1).content;
+    const measured=JSON.parse(input[0].text);
+    assert.equal(measured.reference_measurements.width_px,80);
+    assert.equal(input[1].detail,"high");
+    return envelope({ ...answer, template: { name: "Auto", subject: "Auto", sender_name: "Training", difficulty: "easy", landing_title: "Training", red_flags: ["Unexpected request"], logo_bounds: {left:0,top:0,right:1000,bottom:1000}, logo_text:"wrong",logo_width:500, body_html: '<table><tr><td style="height:10px;overflow:hidden">{{original_logo}}<span>NORTHSTAR</span></td></tr></table><p>NORTHSTAR</p><a href="{{link}}">Open</a>' } });
+  });
   const result = await runAi(request({task:"template",image:`data:image/png;base64,${png.toString("base64")}`}),"admin");
   const src = /src="(data:image\/png;base64,[^"]+)"/.exec(result.template!.body_html)![1];
   const metadata = await sharp(Buffer.from(src.split(",")[1],"base64")).metadata();
-  assert.equal(metadata.width,40);assert.equal(metadata.height,20);
+  assert.equal(calls,2);
+  assert.equal(metadata.width,50);assert.equal(metadata.height,30);
   assert.ok(result.template!.body_html.includes("{{.FirstName}}"));
   assert.ok(!result.template!.body_html.includes("{{original_logo}}"));
   assert.equal(result.template!.body_html.match(/NORTHSTAR/g)?.length,1,"only the footer/body company reference remains");
-  assert.ok(result.template!.body_html.includes('width="223"'));
+  assert.ok(result.template!.body_html.includes('width="50"'));
+  assert.ok(result.template!.body_html.includes('width:80px'));
+  assert.ok(!result.template!.body_html.includes('overflow:hidden'));
 });
 
 test("safe provider failures reach the UI and are recorded as failures", async () => {
