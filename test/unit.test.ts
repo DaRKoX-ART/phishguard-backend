@@ -28,6 +28,11 @@ test("email is limited to exact allowed domains", () => {
   assert.ok(!recipientAllowed("a@company.demo", []));
 });
 
+test("an individually allowed test inbox does not allow its whole public email domain",()=>{
+ assert.ok(recipientAllowed("Owner@Public.Example",[],["owner@public.example"]));
+ assert.ok(!recipientAllowed("someoneelse@public.example",[],["owner@public.example"]));
+});
+
 test("template values are escaped and scripts are removed", () => {
   assert.equal(fillTemplate("{{name}}", { name: "<b>", department: "", link: "" }), "&lt;b&gt;");
   const cleaned = cleanHtml('<p onclick="x()">hi</p><script>x()</script><a href="javascript:x()">a</a><a href="{{link}}">b</a>');

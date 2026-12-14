@@ -52,6 +52,11 @@ test("provider verification requires the actual sender domain to be verified", a
   setMailHttp(async () => Response.json({ data: [{ name: "company.demo", status: "pending" }] }));
   await assert.rejects(verifyMail, /not verified/);
 });
+
+test("sending-only keys do not claim successful domain verification",async()=>{
+ setMailHttp(async()=>Response.json({message:"restricted"},{status:403}));
+ const result=await verifyMail();assert.equal(result.connection,"not_verified");assert.equal(result.inboxDelivery,"not_tested");
+});
 test("readiness and email controls are admin-only and never return credentials", async () => {
   assert.equal((await call("/operations/readiness")).status, 401);
   assert.equal((await call("/operations/readiness", hr)).status, 403);

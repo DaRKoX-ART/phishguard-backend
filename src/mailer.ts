@@ -9,10 +9,10 @@ let sendOverride: Send | undefined;
 let transport: ReturnType<typeof nodemailer.createTransport> | undefined;
 let nextResendSlot = 0;
 
-export const recipientAllowed = (email: string, domains = config.allowedDomains) =>
-  domains.includes(email.slice(email.lastIndexOf("@") + 1).toLowerCase());
+export const recipientAllowed = (email: string, domains = config.allowedDomains, addresses = config.allowedEmails) =>
+  addresses.includes(email.trim().toLowerCase()) || domains.includes(email.slice(email.lastIndexOf("@") + 1).toLowerCase());
 
-export const emailEnabled = () => config.allowedDomains.length > 0 && Boolean(sendOverride || (config.mailProvider === "resend" ? config.resendKey : config.smtp));
+export const emailEnabled = () => (config.allowedDomains.length > 0 || config.allowedEmails.length>0) && Boolean(sendOverride || (config.mailProvider === "resend" ? config.resendKey : config.smtp));
 
 /** Lets tests capture mail instead of sending it. */
 export const setSender = (send: Send | undefined) => { sendOverride = send; };
@@ -48,7 +48,7 @@ async function resendRequest(path: string, body?: unknown) {
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
   } catch { throw new HttpError(502, "Could not reach the email provider. Check connectivity and try again."); }
-  if (!response.ok) throw new HttpError(response.status === 429 ? 429 : 502,
+  if (!response.ok) throw new HttpError(response.status === 429 ? 429 : response.status===403?403:502,
     response.status === 429 ? "Email provider limit reached. Try again later." : `Email provider rejected the request (HTTP ${response.status}). Check the key and verified sending domain.`);
   return response.json();
 }
@@ -67,8 +67,12 @@ function smtpTransport() {
 export async function verifyMail() {
   if (!emailEnabled()) throw new HttpError(503, "Configure an email provider and allowed recipient domains first");
   if (config.mailProvider === "resend") {
-    const result: any = await resendRequest("/domains");
     const domain = config.smtpFrom.split("@")[1]?.toLowerCase();
+    let result:any;
+    try{result=await resendRequest("/domains");}catch(error){
+      if(error instanceof HttpError && error.status===403)return {provider:"Resend",connection:"not_verified",senderDomain:domain,inboxDelivery:"not_tested",note:"Domain inspection is not permitted by this key. Use the Resend dashboard to verify the domain, then send an explicit test message. No delivery has been verified."};
+      throw error;
+    }
     if (!result.data?.some((d: any) => d.name === domain && d.status === "verified")) {
       throw new HttpError(409, "The sender domain is not verified with the email provider yet");
     }

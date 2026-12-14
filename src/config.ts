@@ -21,6 +21,7 @@ export const config = {
   databaseSchema: env.DATABASE_SCHEMA || (production ? "phishguard_v2" : "public"),
   mailProvider: env.MAIL_PROVIDER || (env.RESEND_API_KEY ? "resend" : "smtp"),
   resendKey: env.RESEND_API_KEY || "",
+  allowedEmails:(env.ALLOWED_RECIPIENT_EMAILS||"").split(",").map(v=>v.trim().toLowerCase()).filter(Boolean),
   organisationName: env.ORGANISATION_NAME || "PhishGuard",
   dataDir: env.DATA_DIR ?? "./data",
   appUrl: (env.APP_URL || "http://localhost:5173").replace(/\/$/, ""),
