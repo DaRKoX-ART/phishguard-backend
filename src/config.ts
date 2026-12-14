@@ -24,7 +24,7 @@ export const config = {
   organisationName: env.ORGANISATION_NAME || "PhishGuard",
   dataDir: env.DATA_DIR ?? "./data",
   appUrl: (env.APP_URL || "http://localhost:5173").replace(/\/$/, ""),
-  apiUrl: (env.API_URL || "http://localhost:4000").replace(/\/$/, ""),
+  apiUrl: (env.API_URL || env.RENDER_EXTERNAL_URL || "http://localhost:4000").replace(/\/$/, ""),
   adminEmail: env.ADMIN_EMAIL?.toLowerCase(),
   adminPassword: env.ADMIN_PASSWORD,
   smtp: env.SMTP_HOST
