@@ -4,7 +4,6 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import { dirOf, useI18n } from "../i18n";
 import { ErrorBox, Field, MailFrame, useLoad } from "../ui";
-import { LogoCrop } from "../LogoCrop";
 
 type Task = "ask" | "analyse" | "campaign" | "template" | "review" | "coach";
 type Result = {
@@ -29,7 +28,6 @@ export default function Assistant() {
   const [input, setInput] = useState("");
   const [image, setImage] = useState("");
   const [imageName, setImageName] = useState("");
-  const [logo, setLogo] = useState("");
   const [templateId, setTemplateId] = useState(0);
   const [campaignId, setCampaignId] = useState(0);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -70,9 +68,9 @@ export default function Assistant() {
     pendingRequest.current = new AbortController();
     try {
       const result = await api<Result>("/ai/assist", "POST", { task, message: prompt, language: lang, history: previous,
-        ...(image ? { image } : {}), ...(logo && task === "template" ? { logo } : {}), ...(templateId ? { template_id: templateId } : {}), ...(campaignId ? { campaign_id: campaignId } : {}) }, AbortSignal.any([pendingRequest.current.signal, AbortSignal.timeout(70_000)]));
+        ...(image ? { image } : {}), ...(templateId ? { template_id: templateId } : {}), ...(campaignId ? { campaign_id: campaignId } : {}) }, AbortSignal.any([pendingRequest.current.signal, AbortSignal.timeout(70_000)]));
       setMessages((m) => [...m, { role: "assistant", content: result.answer, result }]);
-      setImage(""); setImageName(""); setLogo(""); insights.reload();
+      setImage(""); setImageName(""); insights.reload();
     } catch (e) { setError((e as Error).message); setInput(prompt); }
     finally { setBusy(false); }
   };
@@ -82,7 +80,7 @@ export default function Assistant() {
       setError(text("Choose a PNG, JPEG or WebP image up to 3 MB.", "اختار صورة PNG أو JPEG أو WebP بحجم لحد 3 MB.", "בחרו PNG, JPEG או WebP עד 3 MB.")); return;
     }
     const reader = new FileReader();
-    reader.onload = () => { setImage(String(reader.result)); setImageName(file.name); setLogo(""); setTask("template"); setError(""); };
+    reader.onload = () => { setImage(String(reader.result)); setImageName(file.name); setTask("template"); setError(""); setInput((current) => current || text("Recreate the email in this screenshot. Automatically extract and reuse the original company logo; closely match the layout, colours and typography.", "أعد بناء الإيميل الموجود بالصورة. استخرج شعار الشركة الأصلي تلقائيًا واستخدمه، وطابق ترتيب العناصر والألوان والخطوط قدر الإمكان.", "שחזר את ההודעה בצילום. חלץ והטמע אוטומטית את לוגו החברה המקורי והתאם את הפריסה, הצבעים והטיפוגרפיה.")); };
     reader.onerror = () => setError(text("Could not read this image.", "تعذّر قراءة الصورة.", "לא ניתן לקרוא את התמונה."));
     reader.readAsDataURL(file);
   };
@@ -146,7 +144,7 @@ export default function Assistant() {
                 <select className="input min-w-0 flex-1 text-xs" aria-label={text("Campaign context", "سياق الحملة", "הקשר קמפיין")} value={campaignId} onChange={(e) => setCampaignId(Number(e.target.value))}><option value={0}>{text("All campaigns", "كل الحملات", "כל הקמפיינים")}</option>{campaigns.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
                 {(task === "review" || task === "coach") && <select className="input min-w-0 flex-1 text-xs" aria-label={text("Template context", "القالب المختار", "הקשר תבנית")} value={templateId} onChange={(e) => setTemplateId(Number(e.target.value))}><option value={0}>{text("Choose a template", "اختار قالبًا", "בחרו תבנית")}</option>{templates.data?.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>}
               </div>
-              {image && <div className="space-y-3"><div className="flex items-center gap-3 rounded-lg bg-white/5 p-2"><span className="flex-1 truncate text-xs text-white/55">{imageName}</span><button type="button" className="btn" disabled={busy} onClick={() => { setImage(""); setImageName(""); setLogo(""); }}>{text("Remove", "إزالة", "הסרה")}</button></div><fieldset disabled={busy}><LogoCrop key={image} source={image} onChange={setLogo} label={text} /></fieldset><p className="text-xs text-white/40">{text("The selected logo is saved inside the template when you approve it. Layout is recreated as editable HTML and may differ from the screenshot.", "الشعار المحدد ينحفظ داخل القالب لما تعتمده. التصميم يُعاد بناؤه كـHTML قابل للتعديل وقد يختلف عن الصورة.", "הלוגו שנבחר נשמר בתוך התבנית בעת אישורה. העיצוב נבנה כ־HTML ניתן לעריכה ועשוי להיות שונה מהצילום.")}</p></div>}
+              {image && <div className="space-y-3 rounded-xl border border-violet-400/20 bg-violet-400/5 p-3"><div className="flex items-center gap-3"><img src={image} alt={text("Reference email", "الإيميل المرجعي", "הודעת המקור")} className="h-24 w-32 rounded object-contain bg-white" /><span className="flex-1 truncate text-xs text-white/55">{imageName}</span><button type="button" className="btn" disabled={busy} onClick={() => { setImage(""); setImageName(""); }}>{text("Remove", "إزالة", "הסרה")}</button></div><p className="text-sm font-medium">{text("Automatic logo extraction & layout reconstruction", "استخراج تلقائي للشعار وإعادة بناء التصميم", "חילוץ לוגו ושחזור עיצוב אוטומטיים")}</p><p className="text-xs text-white/50">{text("Upload once. AI locates the company logo and the server crops the original pixels. Review the recreated email before saving; the crop is saved with the template.", "ارفع الصورة فقط. المساعد يحدد شعار الشركة والخادم يقصّه من الصورة الأصلية تلقائيًا. راجع الإيميل قبل الحفظ؛ القصاصة تنحفظ مع القالب.", "העלו צילום בלבד. ה-AI מאתר את הלוגו והשרת חותך את הפיקסלים המקוריים. בדקו את ההודעה לפני שמירה; החיתוך נשמר בתבנית.")}</p></div>}
               <ErrorBox error={error || status.error || insights.error} />
               {!status.data?.enabled && status.data && <div className="rounded-lg border border-violet/20 bg-violet/5 p-3 text-xs leading-6 text-white/60">{text("Connect your AI provider to start. Add GEMINI_API_KEY (or OPENAI_API_KEY) to server/.env and restart the API. Your live statistics remain available.", "لبدء المحادثة، أضف مفتاح المزوّد بملف server/.env وأعد تشغيل السيرفر. إحصائياتك الفعلية متاحة بالجانب.", "כדי להתחיל, הוסיפו מפתח ספק לקובץ server/.env והפעילו את השרת מחדש. הנתונים החיים עדיין זמינים.")}</div>}
               <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="ai-composer">

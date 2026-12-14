@@ -4,6 +4,7 @@ import { one, query } from "./db.ts";
 import { HttpError } from "./http.ts";
 import { cleanHtml } from "./render.ts";
 import { counts } from "./stats.ts";
+import { cropOriginalLogo } from "./imageAssets.ts";
 
 export const aiRequest = z.object({
   task: z.enum(["ask", "analyse", "campaign", "template", "review", "coach"]),
@@ -26,6 +27,7 @@ export const aiAnswer = z.object({
     difficulty: z.enum(["easy", "medium", "hard"]),
     landing_title: z.string().min(1).max(150),
     red_flags: z.array(z.string().min(1).max(300)).min(1).max(10),
+    logo_bounds: z.object({ left: z.number().min(0).max(1000), top: z.number().min(0).max(1000), right: z.number().min(0).max(1000), bottom: z.number().min(0).max(1000) }).nullable().default(null),
   }).nullable(),
   campaign: z.object({
     name: z.string().min(1).max(120), description: z.string().max(500),
@@ -72,6 +74,7 @@ You cannot send, delete, schedule or change anything. Never claim you did. You c
 For a template task produce a self-contained HTML email with inline CSS, {{.FirstName}} and {{link}} placeholders,
 fictional sender identity, no scripts, forms, remote images or external destinations. Adapt the visual style of an attached image without copying personal data.
 When original_logo_available is true, place {{original_logo}} exactly once where the original logo belongs, inside a table cell or div, never inside an HTML attribute. The application inserts the original pixels after generation. Do not redraw it, invent a logo URL or output base64. Closely follow the reference layout, spacing, typography and colours while keeping editable HTML text and the training placeholders.
+For a screenshot template task, inspect the image and set logo_bounds to the tight rectangle around the sender/company logo, including the complete wordmark and a small margin. Coordinates are relative to the entire image from 0 to 1000: left, top, right, bottom. Never select a profile photo, personal information, browser chrome or the whole message. If no company logo is visible, return null. Place {{original_logo}} exactly once at the matching position; the server crops source pixels automatically. Reconstruct the EMAIL CONTENT only (exclude inbox controls and browser UI). Match its width, background, border radius, alignment, font sizes, line heights, button sizes, wording and visual hierarchy with table-based email HTML and inline styles. Keep non-personal wording from the reference; replace private recipient details with {{.FirstName}} and use {{link}} for actions. Do not promise pixel-perfect rendering across email clients.
 For a campaign task select an existing template_id from the supplied catalogue and a department from the snapshot (or empty string for all).
 For review, explain concrete warning signs and missing placeholders in the chosen template. For coach, provide a short lesson and two check questions.
 For other tasks return null for template and campaign. Suggestions are up to 6 practical next steps.
@@ -169,6 +172,8 @@ export async function runAi(request: AiRequest, role: string) {
   if (request.task !== "template") decoded.template = null;
   if (request.task !== "campaign") decoded.campaign = null;
   if (decoded.template) {
+    const originalLogo = request.logo || (request.image && decoded.template.logo_bounds
+      ? await cropOriginalLogo(request.image, decoded.template.logo_bounds) : null);
     decoded.template.body_html = cleanHtml(decoded.template.body_html)
       .replace(/<img\b[^>]*>/gi, "")
       .replace(/url\s*\([^)]*\)/gi, "none");
@@ -189,8 +194,8 @@ export async function runAi(request: AiRequest, role: string) {
     decoded.template.body_html = decoded.template.body_html.replace(/href="[^"]*"/gi, 'href="{{link}}"');
     // Insert trusted source pixels only AFTER model-generated images and URLs were stripped.
     const marker = "{{original_logo}}";
-    if (request.logo) {
-      const logo = `<div style="text-align:center;padding:16px"><img src="${request.logo}" alt="Organisation logo" width="160" style="max-width:100%;height:auto" /></div>`;
+    if (originalLogo) {
+      const logo = `<img src="${originalLogo}" alt="Organisation logo" width="160" style="display:inline-block;max-width:100%;height:auto" />`;
       let inserted = false;
       decoded.template.body_html = decoded.template.body_html.split(/(<[^>]*>)/g).map((part) => {
         if (part.startsWith("<")) return part.split(marker).join("");
@@ -200,6 +205,7 @@ export async function runAi(request: AiRequest, role: string) {
       if (!inserted) decoded.template.body_html = logo + decoded.template.body_html;
     } else decoded.template.body_html = decoded.template.body_html.split(marker).join("");
     decoded.template.body_html = cleanHtml(decoded.template.body_html);
+    if (request.image && !originalLogo) decoded.suggestions.unshift(request.language === "ar" ? "لم نتمكن من استخراج شعار واضح من الصورة؛ راجع المعاينة أو ارفع صورة أوضح." : request.language === "he" ? "לא זוהה לוגו שניתן לחלץ; בדקו את התצוגה או העלו צילום ברור יותר." : "No usable logo could be extracted. Review the preview or upload a clearer screenshot.");
   }
   if (decoded.campaign) {
     if (!snapshot.catalogue.some((t) => t.id === decoded.campaign!.template_id)) throw new HttpError(502, "The AI suggested an unavailable template. Please regenerate.");
