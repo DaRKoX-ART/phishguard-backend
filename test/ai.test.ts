@@ -94,6 +94,24 @@ test("image and request validation reject unsupported payloads", () => {
   assert.equal(aiRequest.safeParse({ task: "ask", message: "Hi", image: "data:image/svg+xml;base64,PHN2Zz4=" }).success, false);
 });
 
+test("original logo bytes survive generation without accepting model image URLs", async () => {
+  const logo = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXioAAAAASUVORK5CYII=";
+  const template = { name: "Original logo", subject: "Training", sender_name: "Training", difficulty: "easy", landing_title: "Training", red_flags: ["Unexpected link"], body_html: '<div>{{original_logo}}</div><img src="https://untrusted.example/logo.png"><p>Hello {{.FirstName}}</p><a href="{{link}}">Review</a>' };
+  setAiTransport(async (body) => {
+    assert.ok(!JSON.stringify(body).includes(logo), "cropped asset does not need model processing");
+    return envelope({ ...answer, template });
+  });
+  for (const html of [template.body_html, template.body_html.replace("{{original_logo}}", ""), template.body_html.replace('<div>{{original_logo}}</div>', '<div style="color:{{original_logo}}">Header</div>')]) {
+    setAiTransport(async () => envelope({ ...answer, template: { ...template, body_html: html } }));
+    const result = await runAi(request({ task: "template", logo }), "admin");
+    assert.ok(result.template?.body_html.includes(logo));
+    assert.ok(!result.template?.body_html.includes("untrusted.example"));
+    assert.equal(result.template?.body_html.match(/<img\b/g)?.length, 1);
+    assert.ok(!result.template?.body_html.includes("{{original_logo}}"));
+  }
+  assert.equal(aiRequest.safeParse({ task: "template", message: "Create", logo: "data:image/svg+xml;base64,PHN2Zz4=" }).success, false);
+});
+
 test("screenshot input is forwarded as vision content and template context is bounded", async () => {
   setAiTransport(async (body) => {
     const input = body.input as any[];

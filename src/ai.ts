@@ -12,6 +12,7 @@ export const aiRequest = z.object({
   campaign_id: z.number().int().positive().optional(),
   template_id: z.number().int().positive().optional(),
   image: z.string().max(4_200_000).regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).optional(),
+  logo: z.string().max(120_000).regex(/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]*$/).optional(),
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(5000) })).max(8).default([]),
 });
 
@@ -70,6 +71,7 @@ Use aggregate information only; do not request real passwords or reproduce perso
 You cannot send, delete, schedule or change anything. Never claim you did. You can propose a template or campaign for human review.
 For a template task produce a self-contained HTML email with inline CSS, {{.FirstName}} and {{link}} placeholders,
 fictional sender identity, no scripts, forms, remote images or external destinations. Adapt the visual style of an attached image without copying personal data.
+When original_logo_available is true, place {{original_logo}} exactly once where the original logo belongs, inside a table cell or div, never inside an HTML attribute. The application inserts the original pixels after generation. Do not redraw it, invent a logo URL or output base64. Closely follow the reference layout, spacing, typography and colours while keeping editable HTML text and the training placeholders.
 For a campaign task select an existing template_id from the supplied catalogue and a department from the snapshot (or empty string for all).
 For review, explain concrete warning signs and missing placeholders in the chosen template. For coach, provide a short lesson and two check questions.
 For other tasks return null for template and campaign. Suggestions are up to 6 practical next steps.
@@ -150,7 +152,7 @@ export async function runAi(request: AiRequest, role: string) {
     selectedTemplate.body_html = cleanHtml(selectedTemplate.body_html).replace(/<img\b[^>]*>/gi, "").slice(0, 16000);
   }
   const content: any[] = [{ type: "input_text", text: JSON.stringify({ task: request.task, language: request.language, role,
-    message: request.message, snapshot, selected_template: selectedTemplate }) }];
+    message: request.message, original_logo_available: Boolean(request.logo), snapshot, selected_template: selectedTemplate }) }];
   if (request.image) content.push({ type: "input_image", image_url: request.image, detail: "auto" });
   const raw: any = await provider({
     model: config.aiModel, store: false, instructions, max_output_tokens: 6500,
@@ -174,6 +176,19 @@ export async function runAi(request: AiRequest, role: string) {
     if (!decoded.template.body_html.includes("{{.FirstName}}") && !decoded.template.body_html.includes("{{name}}")) throw new HttpError(502, "The generated template is missing its personalised greeting. Please regenerate.");
     // Generated email buttons may navigate only to this application's training link.
     decoded.template.body_html = decoded.template.body_html.replace(/href="[^"]*"/gi, 'href="{{link}}"');
+    // Insert trusted source pixels only AFTER model-generated images and URLs were stripped.
+    const marker = "{{original_logo}}";
+    if (request.logo) {
+      const logo = `<div style="text-align:center;padding:16px"><img src="${request.logo}" alt="Organisation logo" width="160" style="max-width:100%;height:auto" /></div>`;
+      let inserted = false;
+      decoded.template.body_html = decoded.template.body_html.split(/(<[^>]*>)/g).map((part) => {
+        if (part.startsWith("<")) return part.split(marker).join("");
+        if (!inserted && part.includes(marker)) { inserted = true; return part.replace(marker, logo).split(marker).join(""); }
+        return part.split(marker).join("");
+      }).join("");
+      if (!inserted) decoded.template.body_html = logo + decoded.template.body_html;
+    } else decoded.template.body_html = decoded.template.body_html.split(marker).join("");
+    decoded.template.body_html = cleanHtml(decoded.template.body_html);
   }
   if (decoded.campaign) {
     if (!snapshot.catalogue.some((t) => t.id === decoded.campaign!.template_id)) throw new HttpError(502, "The AI suggested an unavailable template. Please regenerate.");
