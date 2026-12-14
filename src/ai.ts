@@ -173,7 +173,18 @@ export async function runAi(request: AiRequest, role: string) {
       .replace(/<img\b[^>]*>/gi, "")
       .replace(/url\s*\([^)]*\)/gi, "none");
     if (!decoded.template.body_html.includes("{{link}}")) throw new HttpError(502, "The generated template is missing its training link. Please regenerate.");
-    if (!decoded.template.body_html.includes("{{.FirstName}}") && !decoded.template.body_html.includes("{{name}}")) throw new HttpError(502, "The generated template is missing its personalised greeting. Please regenerate.");
+    // Models occasionally omit personalisation when matching a screenshot. Repair it
+    // deterministically instead of discarding an otherwise usable draft.
+    decoded.template.body_html = decoded.template.body_html.replace(/\{\{\s*\.?\s*(FirstName|name)\s*\}\}/g,
+      (_match, key: string) => key === "FirstName" ? "{{.FirstName}}" : "{{name}}");
+    const visibleText = decoded.template.body_html.replace(/<[^>]*>/g, "");
+    if (!visibleText.includes("{{.FirstName}}") && !visibleText.includes("{{name}}")) {
+      const greeting = request.language === "ar" ? "مرحبًا {{.FirstName}}،" : request.language === "he" ? "שלום {{.FirstName}}," : "Hello {{.FirstName}},";
+      const paragraph = `<p dir="${request.language === "en" ? "ltr" : "rtl"}" style="padding:12px 24px;font-family:Arial,sans-serif;font-size:16px;line-height:1.6">${greeting}</p>`;
+      decoded.template.body_html = /<body\b[^>]*>/i.test(decoded.template.body_html)
+        ? decoded.template.body_html.replace(/<body\b[^>]*>/i, (tag) => tag + paragraph)
+        : paragraph + decoded.template.body_html;
+    }
     // Generated email buttons may navigate only to this application's training link.
     decoded.template.body_html = decoded.template.body_html.replace(/href="[^"]*"/gi, 'href="{{link}}"');
     // Insert trusted source pixels only AFTER model-generated images and URLs were stripped.

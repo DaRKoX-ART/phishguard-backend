@@ -74,6 +74,24 @@ test("generated HTML is sanitised and links are restricted to the training place
   assert.ok(!result.template!.body_html.includes("external.example"));
   assert.equal((await query("SELECT count(*)::int AS n FROM templates"))[0].n, 1);
 });
+test("missing screenshot greeting is repaired in each language without duplicating existing greetings", async () => {
+  const template = { name: "Draft", subject: "Draft", sender_name: "IT", difficulty: "medium", landing_title: "Training", red_flags: ["Unexpected link"], body_html: '<table><tr><td>Document shared</td></tr></table><a href="{{link}}">Open</a>' };
+  for (const [language, greeting] of [["en", "Hello"], ["ar", "مرحبًا"], ["he", "שלום"]]) {
+    setAiTransport(async () => envelope({ ...answer, template }));
+    const result = await runAi(request({ task: "template", language }), "admin");
+    assert.ok(result.template!.body_html.includes(`${greeting} {{.FirstName}}`));
+    assert.ok(result.template!.body_html.includes("Document shared"));
+    const { fillTemplate } = await import("../src/render.ts");
+    assert.ok(fillTemplate(result.template!.body_html, { name: "Lina Test", department: "IT", link: "https://training.example" }).includes(`${greeting} Lina`));
+  }
+  for (const placeholder of ["{{.FirstName}}", "{{name}}", "{{ FirstName }}"]) {
+    setAiTransport(async () => envelope({ ...answer, template: { ...template, body_html: `<p>Welcome ${placeholder}</p>${template.body_html}` } }));
+    const result = await runAi(request({ task: "template" }), "admin");
+    assert.ok(!result.template!.body_html.includes("Hello"));
+    assert.equal(result.template!.body_html.match(/\{\{(?:\.FirstName|name)\}\}/g)?.length, 1);
+  }
+});
+
 test("provider refusal, invalid JSON and incomplete answers have actionable errors", async () => {
   setAiTransport(async () => ({ status: "completed", output: [{ content: [{ type: "refusal" }] }] }));
   await assert.rejects(() => runAi(request(), "admin"), /could not help/);
