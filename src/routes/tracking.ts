@@ -52,7 +52,7 @@ router.get("/t/:token", async (req, res) => {
   res.json(info);
 });
 
-// The request body is deliberately ignored: nothing typed on a simulated page is ever received or stored.
+// The normal frontend sends no field values. Any body from other clients is ignored and never stored.
 router.post("/t/:token/:stage", async (req, res) => {
   const stage = String(req.params.stage);
   if (!Object.hasOwn(stages, stage)) throw new HttpError(404, "Not found");
