@@ -114,6 +114,9 @@ test("full flow: launch, open, click, submit, educate, report", async () => {
 
   const [lina, omar] = (await call("GET", `/campaigns/${campaign.id}`, admin)).body.recipients;
   assert.equal((await call("GET", `/t/${lina.token}`)).body.language, "ar", "recipient gets their own language");
+  assert.equal((await call("GET", `/t/${lina.token}`)).body.subject,"Hello Lina","awareness page uses the recipient's name rather than the raw placeholder");
+  assert.equal((await call("GET", `/t/${omar.token}`)).body.subject,"Hello Omar");
+  assert.ok(!Object.hasOwn((await call("GET", `/t/${lina.token}`)).body,"employee_email"));
   assert.equal((await call("POST", `/t/${lina.token}/submit`, undefined, { password: "must-not-be-stored" })).status, 204);
   await call("POST", `/t/${lina.token}/educated`);
   await call("POST", `/t/${omar.token}/report`);

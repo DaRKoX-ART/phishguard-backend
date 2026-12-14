@@ -2,10 +2,10 @@ import { z } from "zod";
 import { config } from "./config.ts";
 import { one, query } from "./db.ts";
 import { HttpError } from "./http.ts";
-import { cleanHtml } from "./render.ts";
+import { cleanHtml, applyMeasuredLayout } from "./render.ts";
 import { counts } from "./stats.ts";
 import { cropOriginalLogo } from "./imageAssets.ts";
-import { inspectScreenshot, referenceEmail } from "./screenshot.ts";
+import { inspectScreenshot } from "./screenshot.ts";
 
 export const aiRequest = z.object({
   task: z.enum(["ask", "analyse", "campaign", "template", "review", "coach"]),
@@ -155,14 +155,6 @@ export async function runAi(request: AiRequest, role: string) {
   const reference = request.task === "template" && request.image && !request.logo
     ? await inspectScreenshot(request.image, config.aiModel, provider) : null;
   const snapshot = await aiSnapshot(request.campaign_id);
-  if(reference && request.image_mode === "reference") {
-    const html=cleanHtml(referenceEmail(reference));
-    const explanation=request.language === "ar"
-      ? "تم إنشاء نسخة بصرية من صورة الإيميل الأصلية: الخطوط والمسافات والألوان جزء من الصورة نفسها. النص داخل الصورة غير قابل للتعديل، وكل الصورة تفتح رابط التدريب فقط. اسم الموظف يُضاف إلى عنوان الرسالة والنص البديل. الجزء المقصوص كاملًا يُحفظ عند اعتماد القالب؛ أخفِ أي بيانات شخصية قبل الرفع."
-      : request.language === "he" ? "נוצרה גרסה חזותית מתמונת המקור. הטיפוגרפיה והריווח נשמרים כפיקסלים; הטקסט בתמונה אינו ניתן לעריכה. התמונה כולה מקושרת להדרכה. שם העובד נוסף לנושא ולטקסט החלופי. התמונה החתוכה נשמרת עם התבנית: הסירו מידע אישי לפני העלאה."
-      : "Created a visual reference from the original email pixels. Fonts, colours and spacing are preserved in the image; its text is not editable. The whole image opens the training link. Employee names appear in the subject and alternative text. The full cropped panel is saved with the template; remove personal information before uploading.";
-    return {answer:explanation,suggestions:[],template:{name:reference.email_title,subject:`${reference.email_title} — {{.FirstName}}`,sender_name:"Training notifications",body_html:html,difficulty:"medium",landing_title:reference.email_title,red_flags:[request.language==="ar"?"تحقق من عنوان المرسل والرابط قبل التفاعل.":request.language==="he"?"בדקו את כתובת השולח ואת הקישור לפני פעולה.":"Verify the sender address and link before interacting."],logo_bounds:reference.logo_bounds,logo_text:reference.logo_text,logo_width:reference.logoWidth},campaign:null,model:config.aiModel,generated_at:snapshot.generated_at,evidence:snapshot.evidence,source:"/reports",scope:snapshot.scope};
-  }
   let selectedTemplate;
   if (request.template_id) {
     selectedTemplate = await one("SELECT name, subject, body_html, red_flags FROM templates WHERE id=$1", [request.template_id]);
@@ -172,9 +164,9 @@ export async function runAi(request: AiRequest, role: string) {
   }
   const content: any[] = [{ type: "input_text", text: JSON.stringify({ task: request.task, language: request.language, role,
     message: request.message, original_logo_available: Boolean(request.logo || reference?.logo), snapshot, selected_template: selectedTemplate,
-    ...(reference ? {reference_measurements:{width_px:reference.focus.width,height_px:reference.focus.height,body_font_px:reference.body_font_px,heading_font_px:reference.heading_font_px,page_background:reference.page_background,email_background:reference.email_background,layout_notes:reference.layout_notes,logo_width_px:reference.logoWidth},
+    ...(reference ? {reference_measurements:{width_px:reference.focus.width,height_px:reference.focus.height,body_font_px:reference.body_font_px,heading_font_px:reference.heading_font_px,page_background:reference.page_background,email_background:reference.email_background,layout_notes:reference.layout_notes,logo_width_px:reference.logoWidth,typography:reference.typography},
       original_decorative_assets:reference.assets.map(({marker,description,width})=>({marker,description,width})),
-      reconstruction_rules:"The attached image is already cropped to the email panel. Its measured width is authoritative CSS pixels, NOT 100% of a desktop viewport. Generate one flat email at exactly that width with max-width:100%. Match measured font sizes and spacing. Do not enlarge or modernise it. No added rounded card or border. Put {{original_logo}} directly inside its header table cell with no fixed height, max-height, overflow:hidden, position:absolute or object-fit:cover. Do not repeat the wordmark. Use each original_decorative_assets marker exactly once in the corresponding image position as a plain text node, not an HTML attribute. These are source graphics; do not replace icons with letters or emoji. Do not include the gray page gutter inside the email. Preserve the full footer text and spacing. Replace recipient names with the personalisation placeholder in existing text rather than adding a large greeting."} : {}) }) }];
+      reconstruction_rules:"Build real editable HTML text, tables and buttons. Only the logo and decorative assets may be images. Mark structural nodes with data-pg-region: header (logo cell), content (main text cell), title (heading), paragraph (body paragraphs), footer (footer cell), footnote (small legal text), button (CTA anchor). These markers let the application apply the measured sizes and spacing. The attached image is already cropped to the email panel. Its measured width is authoritative CSS pixels, NOT 100% of a desktop viewport. Generate one flat email at exactly that width with max-width:100%. Match measured font sizes and spacing. Do not enlarge or modernise it. No added rounded card or border. Put {{original_logo}} directly inside its header table cell with no fixed height, max-height, overflow:hidden, position:absolute or object-fit:cover. Do not repeat the wordmark. Use each original_decorative_assets marker exactly once in the corresponding image position as a plain text node, not an HTML attribute. These are source graphics; do not replace icons with letters or emoji. Do not include the gray page gutter inside the email. Preserve the full footer text and spacing. Replace recipient names with the personalisation placeholder in existing text rather than adding a large greeting."} : {}) }) }];
   if (request.image) content.push({ type: "input_image", image_url: reference?.focus.image || request.image, detail: "high" });
   const raw: any = await provider({
     model: config.aiModel, store: false, instructions, max_output_tokens: reference ? 10000 : 6500,
@@ -245,6 +237,7 @@ export async function runAi(request: AiRequest, role: string) {
     }
     decoded.template.body_html = cleanHtml(decoded.template.body_html);
     if(reference){
+      decoded.template.body_html=applyMeasuredLayout(decoded.template.body_html,reference);
       // Keep screenshot-sized emails screenshot-sized even in a wide preview pane.
       decoded.template.body_html = `<div style="background:${reference.page_background};padding:0;margin:0"><div style="width:${reference.focus.width}px;max-width:100%;margin:0 auto;background:${reference.email_background};font-family:Arial,sans-serif;font-size:${reference.body_font_px}px">${decoded.template.body_html}</div></div>`;
     }

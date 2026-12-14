@@ -6,6 +6,7 @@ import { config } from "../config.ts";
 import { one } from "../db.ts";
 import { HttpError, parse } from "../http.ts";
 import { emailEnabled, recipientAllowed, sendMail, verifyMail } from "../mailer.ts";
+import {smsEnabled} from "../sms.ts";
 
 const router = Router();
 router.use(["/operations", "/mail"], auth("admin"));
@@ -17,6 +18,7 @@ router.get("/operations/readiness", async (_req, res) => {
     { key: "public_website", ready: config.appUrl.startsWith("https://"), detail: config.appUrl },
     { key: "public_api", ready: config.apiUrl.startsWith("https://"), detail: config.apiUrl },
     { key: "mail_provider", ready: Boolean(config.mailProvider === "resend" ? config.resendKey : config.smtp), detail: config.mailProvider },
+    { key: "sms_provider", ready: smsEnabled(), detail: "Twilio; account, sender and recipient permissions must be verified" },
     { key: "recipient_domains", ready: config.allowedDomains.length > 0, detail: config.allowedDomains.join(", ") || "Not configured" },
     { key: "sender", ready: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(config.smtpFrom) && !config.smtpFrom.endsWith(".local"), detail: config.smtpFrom },
     { key: "ai", ready: Boolean(config.aiKey), detail: `${config.aiProvider} / ${config.aiModel}; configuration only` },

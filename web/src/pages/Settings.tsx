@@ -22,6 +22,7 @@ export default function Settings() {
     public_website: text("Website HTTPS", "رابط الموقع الآمن", "כתובת האתר המאובטחת"),
     public_api: text("API HTTPS", "رابط الخادم الآمن", "כתובת השרת המאובטחת"),
     mail_provider: text("Email provider", "مزوّد البريد", "ספק דוא״ל"),
+    sms_provider: text("SMS provider", "مزوّد رسائل SMS", "ספק SMS"),
     recipient_domains: text("Allowed recipient domains", "نطاقات المستلمين", "דומיינים מורשים"),
     sender: text("Sender address", "عنوان الإرسال", "כתובת השולח"),
     ai: text("AI configuration", "إعداد الذكاء الاصطناعي", "הגדרות AI"),

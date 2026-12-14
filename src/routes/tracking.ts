@@ -3,6 +3,8 @@ import { Router, type Request } from "express";
 import { rateLimit } from "express-rate-limit";
 import { one, query } from "../db.ts";
 import { HttpError } from "../http.ts";
+import { fillText } from "../render.ts";
+import { config } from "../config.ts";
 
 const router = Router();
 const PIXEL = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
@@ -11,9 +13,10 @@ router.use("/t", rateLimit({ windowMs: 60_000, limit: 300 }));
 
 const find = (token: unknown) =>
   one(
-    `SELECT r.id, t.language, t.scenario, t.subject, t.sender_name, t.sender_email, t.landing_title, t.landing_fields, t.red_flags
+    `SELECT r.id, e.name AS employee_name, e.email AS employee_email, e.department, t.language, t.scenario, t.subject, t.sender_name, t.sender_email, t.landing_title, t.landing_fields, t.red_flags
        FROM recipients r JOIN templates t ON t.id = r.template_id
        JOIN campaigns c ON c.id = r.campaign_id
+       JOIN employees e ON e.id = r.employee_id
       WHERE r.token = $1 AND c.status IN ('running','completed')`,
     [String(token)],
   );
@@ -48,8 +51,9 @@ router.get("/t/:token/pixel.gif", async (req, res) => {
 });
 
 router.get("/t/:token", async (req, res) => {
-  const { id, ...info } = await required(req);
-  res.json(info);
+  const { id, employee_name, employee_email, department, ...info } = await required(req);
+  const values={name:employee_name,email:employee_email,department,link:`${config.appUrl}/l/${req.params.token}`};
+  res.json({...info,subject:fillText(info.subject,values),landing_title:fillText(info.landing_title,values)});
 });
 
 // The normal frontend sends no field values. Any body from other clients is ignored and never stored.

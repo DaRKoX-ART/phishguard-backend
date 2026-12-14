@@ -154,7 +154,7 @@ test("screenshot templates automatically embed a cropped logo without a manual l
     assert.equal(input[1].detail,"high");
     return envelope({ ...answer, template: { name: "Auto", subject: "Auto", sender_name: "Training", difficulty: "easy", landing_title: "Training", red_flags: ["Unexpected request"], logo_bounds: {left:0,top:0,right:1000,bottom:1000}, logo_text:"wrong",logo_width:500, body_html: '<table><tr><td style="height:10px;overflow:hidden">{{original_logo}}<span>NORTHSTAR</span></td></tr></table><p>NORTHSTAR</p><a href="{{link}}">Open</a>' } });
   });
-  const result = await runAi(request({task:"template",image:`data:image/png;base64,${png.toString("base64")}`}),"admin");
+  const result = await runAi(request({task:"template",image_mode:"reference",image:`data:image/png;base64,${png.toString("base64")}`}),"admin");
   const src = /src="(data:image\/png;base64,[^"]+)"/.exec(result.template!.body_html)![1];
   const metadata = await sharp(Buffer.from(src.split(",")[1],"base64")).metadata();
   assert.equal(calls,2);
