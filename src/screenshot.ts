@@ -13,6 +13,7 @@ export const screenshotMeasurements=z.object({
   email_background:z.string().regex(/^#[a-fA-F0-9]{6}$/),
   layout_notes:z.string().max(4000),
   decorative_assets:z.array(z.object({bounds,description:z.string().max(100)})).max(3).default([]),
+  email_title:z.string().min(1).max(150).default("Training message"),
 });
 
 /** Separate visual measurement from HTML generation, avoiding coordinate drift during long output. */
@@ -36,4 +37,11 @@ export async function inspectScreenshot(image:string,model:string,send:(body:Rec
     if(data && data.length+assetBytes<120_000){assetBytes+=data.length;assets.push({marker:`{{reference_asset_${index+1}}}`,description:asset.description,width:Math.min(600,Math.ceil((asset.bounds.right-asset.bounds.left)*focus.sourceWidth/1000)+4),data});}
   }
   return {...measured,focus,logo,logoWidth,assets};
+}
+
+/** Lossless reference rendering: typography and spacing remain source pixels. */
+export function referenceEmail(reference:{focus:{image:string;width:number};email_background:string;page_background:string}) {
+  if(reference.focus.image.length>180_000)throw new HttpError(422,"This reference image is too large to embed losslessly. Use a smaller screenshot or editable HTML mode.");
+  const width=reference.focus.width;
+  return `<div style="background:${reference.page_background};margin:0;padding:0"><table role="presentation" width="${width}" align="center" cellpadding="0" cellspacing="0" border="0" style="width:${width}px;max-width:100%;margin:0 auto;background:${reference.email_background};border-collapse:collapse"><tr><td style="padding:0;font-size:0;line-height:0"><a href="{{link}}" style="display:block;text-decoration:none"><img src="${reference.focus.image}" width="${width}" alt="Training message for {{.FirstName}}. Open the training link." style="display:block;width:100%;max-width:${width}px;height:auto;border:0" /></a></td></tr></table></div>`;
 }

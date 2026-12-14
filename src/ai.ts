@@ -5,7 +5,7 @@ import { HttpError } from "./http.ts";
 import { cleanHtml } from "./render.ts";
 import { counts } from "./stats.ts";
 import { cropOriginalLogo } from "./imageAssets.ts";
-import { inspectScreenshot } from "./screenshot.ts";
+import { inspectScreenshot, referenceEmail } from "./screenshot.ts";
 
 export const aiRequest = z.object({
   task: z.enum(["ask", "analyse", "campaign", "template", "review", "coach"]),
@@ -15,6 +15,7 @@ export const aiRequest = z.object({
   template_id: z.number().int().positive().optional(),
   image: z.string().max(4_200_000).regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).optional(),
   logo: z.string().max(120_000).regex(/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]*$/).optional(),
+  image_mode:z.enum(["reference","editable"]).default("editable"),
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(5000) })).max(8).default([]),
 });
 
@@ -154,6 +155,14 @@ export async function runAi(request: AiRequest, role: string) {
   const reference = request.task === "template" && request.image && !request.logo
     ? await inspectScreenshot(request.image, config.aiModel, provider) : null;
   const snapshot = await aiSnapshot(request.campaign_id);
+  if(reference && request.image_mode === "reference") {
+    const html=cleanHtml(referenceEmail(reference));
+    const explanation=request.language === "ar"
+      ? "تم إنشاء نسخة بصرية من صورة الإيميل الأصلية: الخطوط والمسافات والألوان جزء من الصورة نفسها. النص داخل الصورة غير قابل للتعديل، وكل الصورة تفتح رابط التدريب فقط. اسم الموظف يُضاف إلى عنوان الرسالة والنص البديل. الجزء المقصوص كاملًا يُحفظ عند اعتماد القالب؛ أخفِ أي بيانات شخصية قبل الرفع."
+      : request.language === "he" ? "נוצרה גרסה חזותית מתמונת המקור. הטיפוגרפיה והריווח נשמרים כפיקסלים; הטקסט בתמונה אינו ניתן לעריכה. התמונה כולה מקושרת להדרכה. שם העובד נוסף לנושא ולטקסט החלופי. התמונה החתוכה נשמרת עם התבנית: הסירו מידע אישי לפני העלאה."
+      : "Created a visual reference from the original email pixels. Fonts, colours and spacing are preserved in the image; its text is not editable. The whole image opens the training link. Employee names appear in the subject and alternative text. The full cropped panel is saved with the template; remove personal information before uploading.";
+    return {answer:explanation,suggestions:[],template:{name:reference.email_title,subject:`${reference.email_title} — {{.FirstName}}`,sender_name:"Training notifications",body_html:html,difficulty:"medium",landing_title:reference.email_title,red_flags:[request.language==="ar"?"تحقق من عنوان المرسل والرابط قبل التفاعل.":request.language==="he"?"בדקו את כתובת השולח ואת הקישור לפני פעולה.":"Verify the sender address and link before interacting."],logo_bounds:reference.logo_bounds,logo_text:reference.logo_text,logo_width:reference.logoWidth},campaign:null,model:config.aiModel,generated_at:snapshot.generated_at,evidence:snapshot.evidence,source:"/reports",scope:snapshot.scope};
+  }
   let selectedTemplate;
   if (request.template_id) {
     selectedTemplate = await one("SELECT name, subject, body_html, red_flags FROM templates WHERE id=$1", [request.template_id]);
