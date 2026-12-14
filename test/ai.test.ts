@@ -144,13 +144,15 @@ test("screenshot input is forwarded as vision content and template context is bo
 test("screenshot templates automatically embed a cropped logo without a manual logo field", async () => {
   const sharp = (await import("sharp")).default;
   const png = await sharp({ create: { width: 100, height: 100, channels: 3, background: "#3156aa" } }).png().toBuffer();
-  setAiTransport(async () => envelope({ ...answer, template: { name: "Auto", subject: "Auto", sender_name: "Training", difficulty: "easy", landing_title: "Training", red_flags: ["Unexpected request"], logo_bounds: {left:100,top:100,right:500,bottom:300}, body_html: '<div>{{original_logo}}</div><a href="{{link}}">Open</a>' } }));
+  setAiTransport(async () => envelope({ ...answer, template: { name: "Auto", subject: "Auto", sender_name: "Training", difficulty: "easy", landing_title: "Training", red_flags: ["Unexpected request"], logo_bounds: {left:100,top:100,right:500,bottom:300}, logo_text:"NORTHSTAR",logo_width:223, body_html: '<table><tr><td>{{original_logo}}<span>NORTHSTAR</span></td></tr></table><p>NORTHSTAR</p><a href="{{link}}">Open</a>' } }));
   const result = await runAi(request({task:"template",image:`data:image/png;base64,${png.toString("base64")}`}),"admin");
   const src = /src="(data:image\/png;base64,[^"]+)"/.exec(result.template!.body_html)![1];
   const metadata = await sharp(Buffer.from(src.split(",")[1],"base64")).metadata();
   assert.equal(metadata.width,40);assert.equal(metadata.height,20);
   assert.ok(result.template!.body_html.includes("{{.FirstName}}"));
   assert.ok(!result.template!.body_html.includes("{{original_logo}}"));
+  assert.equal(result.template!.body_html.match(/NORTHSTAR/g)?.length,1,"only the footer/body company reference remains");
+  assert.ok(result.template!.body_html.includes('width="223"'));
 });
 
 test("safe provider failures reach the UI and are recorded as failures", async () => {
