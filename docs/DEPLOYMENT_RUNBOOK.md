@@ -9,7 +9,7 @@
 
 ## Existing services and release order
 
-Use the existing Hostinger domain phish-guard.tech and the existing Render backend. Public website availability was observed; the new release has not yet been deployed. Hosting dashboard authentication is required.
+Use the existing Hostinger domain phish-guard.tech and Render service phishguard-api. Both have been deployed; see RELEASE_STATUS.md and verification/delivery-readiness.json for remaining setup and observed status. New frontend bundles require a separate Hostinger upload.
 
 1. Back up the current Hostinger public_html and record the currently deployed Render commit/environment settings. Keep credentials out of reports.
 2. Ensure an external PostgreSQL database is available. Use `DATABASE_SCHEMA=phishguard_v2`; this release must not reuse incompatible legacy tables in public. Review database permissions, backups and retention before release.

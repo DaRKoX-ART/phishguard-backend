@@ -1,4 +1,5 @@
 import { config } from "./config.ts";
+import { HttpError } from "./http.ts";
 
 export interface Sms { to: string; text: string }
 export type SendSms = (sms: Sms) => Promise<void>;
@@ -19,11 +20,11 @@ export async function sendSms(sms: Sms): Promise<void> {
   const auth = Buffer.from(`${config.twilio.sid}:${config.twilio.token}`).toString("base64");
   const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${config.twilio.sid}/Messages.json`, {
     method: "POST",
+    signal: AbortSignal.timeout(30000),
     headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ To: sms.to, From: config.twilio.from, Body: sms.text }),
-  });
+  }).catch(() => { throw new HttpError(502, "Could not reach the SMS provider. Check connectivity and try again."); });
   if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error(`SMS provider error ${res.status}: ${body?.message ?? res.statusText}`);
+    throw new HttpError(res.status === 429 ? 429 : 502, `SMS provider rejected the request (HTTP ${res.status}). Check the sender, credentials and recipient permissions.`);
   }
 }
