@@ -6,7 +6,7 @@ import { config } from "../config.ts";
 import { one } from "../db.ts";
 import { HttpError, parse } from "../http.ts";
 import { emailEnabled, recipientAllowed, sendMail, verifyMail } from "../mailer.ts";
-import { isPhone, sendSms, smsEnabled } from "../sms.ts";
+import { isPhone, sendSmsVerification, smsConfigured, smsEnabled } from "../sms.ts";
 
 const router = Router();
 router.use(["/operations", "/mail", "/sms"], auth("admin"));
@@ -18,7 +18,8 @@ router.get("/operations/readiness", async (_req, res) => {
     { key: "public_website", ready: config.appUrl.startsWith("https://"), detail: config.appUrl },
     { key: "public_api", ready: config.apiUrl.startsWith("https://"), detail: config.apiUrl },
     { key: "mail_provider", ready: Boolean(config.mailProvider === "resend" ? config.resendKey : config.smtp), detail: config.mailProvider },
-    { key: "sms_provider", ready: smsEnabled(), detail: "Twilio; account, sender and recipient permissions must be verified" },
+    { key: "sms_provider", ready: smsConfigured(), detail: `Twilio ${config.smsMode}; configuration only` },
+    { key: "sms_campaigns", ready: smsEnabled(), detail: config.smsMode === "trial" ? "Trial permits Twilio templates only. Custom campaigns require an upgraded account and dedicated sender." : "Account, sender and recipient permissions must be verified" },
     { key: "recipient_domains", ready: config.allowedDomains.length > 0 || config.allowedEmails.length > 0, detail: [...config.allowedDomains, ...config.allowedEmails].join(", ") || "Not configured" },
     { key: "sender", ready: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(config.smtpFrom) && !config.smtpFrom.endsWith(".local"), detail: config.smtpFrom },
     { key: "ai", ready: Boolean(config.aiKey), detail: `${config.aiProvider} / ${config.aiModel}; configuration only` },
@@ -38,13 +39,13 @@ router.post("/mail/test", limit, async (req, res) => {
 });
 router.post("/sms/test", limit, async (req, res) => {
   const { employeeId } = parse(z.object({ employeeId: z.number().int().positive() }), req.body);
-  if (!smsEnabled()) throw new HttpError(503, "SMS is not configured");
+  if (!smsConfigured()) throw new HttpError(503, "SMS is not configured");
   const employee = await one("SELECT phone, sms_consent FROM employees WHERE id = $1", [employeeId]);
   if (!employee) throw new HttpError(404, "Employee not found");
   if (!employee.sms_consent || !employee.phone || !isPhone(employee.phone)) {
     throw new HttpError(400, "A valid phone and explicit SMS consent are required");
   }
-  await sendSms({ to: employee.phone, text: "PhishGuard delivery verification requested by your administrator. This is a test; no action or password is required." });
-  res.json({ status: "accepted_by_provider", handsetDelivery: "requires_recipient_confirmation" });
+  const receipt = await sendSmsVerification(employee.phone);
+  res.json({ status: "accepted_by_provider", handsetDelivery: "requires_recipient_confirmation", ...receipt });
 });
 export default router;

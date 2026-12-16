@@ -27,6 +27,7 @@ export default function Settings() {
     public_api: text("API HTTPS", "رابط الخادم الآمن", "כתובת השרת המאובטחת"),
     mail_provider: text("Email provider", "مزوّد البريد", "ספק דוא״ל"),
     sms_provider: text("SMS provider", "مزوّد رسائل SMS", "ספק SMS"),
+    sms_campaigns: text("Custom SMS campaigns", "حملات SMS المخصّصة", "קמפיינים עם SMS מותאם"),
     recipient_domains: text("Allowed recipients", "المستلمون المسموحون", "נמענים מורשים"),
     sender: text("Sender address", "عنوان الإرسال", "כתובת השולח"),
     ai: text("AI configuration", "إعداد الذكاء الاصطناعي", "הגדרות AI"),
@@ -65,11 +66,12 @@ export default function Settings() {
         <section className="card space-y-4">
           <h2 className="text-lg font-semibold">{text("SMS delivery test", "فحص إرسال SMS", "בדיקת שליחת SMS")}</h2>
           <p className="text-sm leading-6 text-white/45">{text("Select an employee with a valid phone and recorded SMS consent. This sends one clearly labelled verification message.", "اختار موظف عنده رقم وموافقة مسجّلة على SMS. رح تنبعت رسالة تحقق واحدة وواضحة.", "בחרו עובד עם מספר תקין והסכמה מתועדת ל־SMS. תישלח הודעת בדיקה אחת ומסומנת.")}</p>
+          {server.data?.smsMode === "trial" && <p className="rounded-xl border border-gold/30 bg-gold/5 p-3 text-sm leading-6 text-gold">{text("Twilio trial: this test sends a fixed Twilio example. Custom text and campaign links require upgrading Twilio and configuring a dedicated sender.", "حساب Twilio تجريبي: الفحص بيرسل مثالًا جاهزًا من Twilio. نصوص الحملات وروابطها المخصّصة تحتاج ترقية Twilio وربط رقم إرسال مملوك.", "חשבון Twilio ניסיוני: הבדיקה שולחת דוגמה קבועה של Twilio. טקסט וקישורי קמפיין מותאמים דורשים שדרוג ומספר שליחה ייעודי.")}</p>}
           <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); smsAction.run(async () => { setSmsResult(""); await api("/sms/test", "POST", { employeeId: Number(smsEmployee) }); setSmsResult(text("The provider accepted the SMS. Confirm receipt on the phone; acceptance is not delivery.", "المزوّد قبل رسالة SMS. تأكد من وصولها على الهاتف؛ قبولها مش تأكيد وصول.", "הספק קיבל את ה־SMS. יש לאשר קבלה בטלפון; קבלה אצל הספק אינה מסירה.")); }); }}>
             <Field label={text("Consenting recipient", "المستلم الموافق", "נמען שהסכים")}><select className="input" required value={smsEmployee} onChange={(e) => setSmsEmployee(e.target.value)}><option value="">{text("Select employee", "اختار موظف", "בחירת עובד")}</option>{employees.data?.filter(e => e.phone && e.sms_consent).map(e => <option key={e.id} value={e.id}>{e.name} · {e.phone}</option>)}</select></Field>
-            <button className="btn-primary" disabled={smsAction.busy || !server.data?.smsEnabled || !smsEmployee}>{text("Send verification SMS", "إرسال SMS للتحقق", "שליחת SMS לבדיקה")}</button>
+            <button className="btn-primary" disabled={smsAction.busy || !server.data?.smsConfigured || !smsEmployee}>{text("Send verification SMS", "إرسال SMS للتحقق", "שליחת SMS לבדיקה")}</button>
           </form>
-          {!server.data?.smsEnabled && <p className="text-sm text-gold">{text("Configure Twilio on the server to enable SMS.", "اربط Twilio على الخادم لتفعيل SMS.", "יש להגדיר Twilio בשרת כדי להפעיל SMS.")}</p>}
+          {!server.data?.smsConfigured && <p className="text-sm text-gold">{text("Configure Twilio on the server to enable SMS.", "اربط Twilio على الخادم لتفعيل SMS.", "יש להגדיר Twilio בשרת כדי להפעיל SMS.")}</p>}
           <ErrorBox error={employees.error || smsAction.error} />{smsResult && <p role="status" className="text-sm text-ok">{smsResult}</p>}
         </section>
         <section className="card"><span className="text-xs tracking-widest text-violet">SYSTEM READINESS</span><h2 className="mt-2 text-lg font-semibold">{text("Ready for your organisation", "جاهزية تشغيل المؤسسة", "מוכנות להפעלה בארגון")}</h2><p className="my-3 text-xs leading-6 text-white/40">{text("Configuration checks show what still needs setup. They do not prove inbox delivery or uninterrupted availability.", "الفحوصات بتوضح الإعدادات الناقصة؛ ما بتثبت لحالها وصول البريد أو استمرارية الخدمة.", "בדיקות ההגדרות מציגות מה חסר; הן אינן מוכיחות קבלת דוא״ל או זמינות רציפה.")}</p><ErrorBox error={readiness.error} />

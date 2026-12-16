@@ -6,7 +6,7 @@ import { config } from "./config.ts";
 import { one } from "./db.ts";
 import { HttpError } from "./http.ts";
 import { emailEnabled } from "./mailer.ts";
-import { smsEnabled } from "./sms.ts";
+import { smsConfigured, smsEnabled } from "./sms.ts";
 import authRoutes from "./routes/auth.ts";
 import campaigns from "./routes/campaigns.ts";
 import employees from "./routes/employees.ts";
@@ -28,7 +28,7 @@ export function createApp() {
 
   app.get("/api/health", async (_req, res) => { await one("SELECT 1"); res.json({ status: "ok", database: "ok" }); });
   app.get("/api/config", auth("admin"), (_req, res) => {
-    res.json({ emailEnabled: emailEnabled(), allowedDomains: config.allowedDomains, from: config.smtpFrom, mailProvider: config.mailProvider, organisationName: config.organisationName, smsEnabled: smsEnabled() });
+    res.json({ emailEnabled: emailEnabled(), allowedDomains: config.allowedDomains, from: config.smtpFrom, mailProvider: config.mailProvider, organisationName: config.organisationName, smsEnabled: smsEnabled(), smsConfigured: smsConfigured(), smsMode: config.smsMode });
   });
   app.use("/api", tracking, authRoutes, employees, templates, campaigns, reports, inbox, operations);
   app.use("/api", () => { throw new HttpError(404, "Not found"); });

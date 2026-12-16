@@ -43,7 +43,7 @@ async function validate(body: z.infer<typeof campaign>) {
     if (blocked.length) throw new HttpError(400, `${blocked.length} address(es) are outside the allowed domains, e.g. ${blocked[0].email}`);
   }
   if (body.delivery === "sms") {
-    if (!smsEnabled()) throw new HttpError(400, "SMS delivery is not configured on the server");
+    if (!smsEnabled()) throw new HttpError(400, "Custom SMS campaigns need a configured live Twilio account. Trial accounts support verification with provider templates only.");
     if (!template.sms_text) throw new HttpError(400, "This template has no SMS text — add one before using it for an SMS campaign");
     const blocked = employees.filter((e) => !e.sms_consent || !e.phone);
     if (blocked.length) throw new HttpError(400, `${blocked.length} employee(s) have not given SMS consent, e.g. ${blocked[0].email}`);
