@@ -1,0 +1,90 @@
+CREATE TABLE IF NOT EXISTS employees (
+  id SERIAL PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  department TEXT NOT NULL DEFAULT 'General',
+  language TEXT NOT NULL DEFAULT 'en' CHECK (language IN ('en','ar','he')),
+  job_title TEXT NOT NULL DEFAULT '',
+  phone TEXT,
+  -- Set only through POST /employees/:id/sms-consent, never through CSV import or the main employee form,
+  -- so SMS can never be sent to someone who has not explicitly agreed to it.
+  sms_consent BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('admin','hr','employee')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS templates (
+  id SERIAL PRIMARY KEY,
+  scenario TEXT NOT NULL,
+  language TEXT NOT NULL CHECK (language IN ('en','ar','he')),
+  name TEXT NOT NULL,
+  difficulty TEXT NOT NULL DEFAULT 'medium' CHECK (difficulty IN ('easy','medium','hard')),
+  subject TEXT NOT NULL,
+  sender_name TEXT NOT NULL,
+  sender_email TEXT NOT NULL,
+  body_html TEXT NOT NULL,
+  sms_text TEXT,
+  landing_title TEXT NOT NULL,
+  landing_fields JSONB NOT NULL DEFAULT '[]',
+  red_flags JSONB NOT NULL DEFAULT '[]',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (scenario, language)
+);
+
+CREATE TABLE IF NOT EXISTS ai_activity (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  task TEXT NOT NULL,
+  model TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  duration_ms INTEGER NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS campaigns (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  template_id INTEGER NOT NULL REFERENCES templates(id),
+  delivery TEXT NOT NULL DEFAULT 'inbox' CHECK (delivery IN ('inbox','email','sms')),
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','scheduled','running','completed')),
+  scheduled_at TIMESTAMPTZ,
+  launched_at TIMESTAMPTZ,
+  completed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS recipients (
+  id SERIAL PRIMARY KEY,
+  campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+  employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+  template_id INTEGER NOT NULL REFERENCES templates(id),
+  token TEXT NOT NULL UNIQUE,
+  error TEXT,
+  sent_at TIMESTAMPTZ,
+  opened_at TIMESTAMPTZ,
+  clicked_at TIMESTAMPTZ,
+  submitted_at TIMESTAMPTZ,
+  educated_at TIMESTAMPTZ,
+  reported_at TIMESTAMPTZ,
+  UNIQUE (campaign_id, employee_id)
+);
+CREATE INDEX IF NOT EXISTS recipients_employee_idx ON recipients (employee_id);
+
+-- Idempotent upgrades for a database created before the SMS channel existed.
+ALTER TABLE employees ADD COLUMN IF NOT EXISTS phone TEXT;
+ALTER TABLE employees ADD COLUMN IF NOT EXISTS sms_consent BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE templates ADD COLUMN IF NOT EXISTS sms_text TEXT;
+ALTER TABLE campaigns DROP CONSTRAINT IF EXISTS campaigns_delivery_check;
+ALTER TABLE campaigns ADD CONSTRAINT campaigns_delivery_check CHECK (delivery IN ('inbox','email','sms'));
+
+-- Idempotent upgrade for the automatic awareness reminder (sent once to anyone who did not click).
+ALTER TABLE recipients ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMPTZ;

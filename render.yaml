@@ -1,11 +1,26 @@
-# One-click Render deployment (optional). Or configure manually in the dashboard.
 services:
   - type: web
     name: phishguard-backend
     runtime: node
     plan: free
-    buildCommand: npm install
+    buildCommand: npm ci --omit=dev
     startCommand: npm start
+    healthCheckPath: /api/health
     envVars:
-      - key: DATABASE_URL
-        sync: false
+      - { key: NODE_VERSION, value: "24" }
+      - { key: NODE_ENV, value: production }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: DATABASE_URL, sync: false }
+      - { key: ADMIN_EMAIL, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }
+      - { key: APP_URL, value: "https://phish-guard.tech" }
+      - { key: API_URL, sync: false }
+      - { key: DATABASE_SCHEMA, value: phishguard_v2 }
+      - { key: ORGANISATION_NAME, value: PhishGuard }
+      - { key: AI_PROVIDER, value: gemini }
+      - { key: AI_MODEL, value: gemini-3.5-flash-lite }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: MAIL_PROVIDER, value: resend }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: SMTP_FROM, value: training@phish-guard.tech }
+      - { key: ALLOWED_RECIPIENT_DOMAINS, sync: false }
