@@ -24,10 +24,6 @@ export function Employees() {
   const field = (key: string, label: string, props: object = {}) => (
     <Field label={label}><input className="input" value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} {...props} /></Field>
   );
-  const toggleSms = (emp: any) => action.run(async () => {
-    await api(`/employees/${emp.id}/sms-consent`, "POST", { consent: !emp.sms_consent });
-    reload();
-  });
 
   return (
     <Page title={t("employees")} actions={admin && (
@@ -71,24 +67,10 @@ export function Employees() {
       <ErrorBox error={action.error} />
       <input className="input" placeholder={t("search")} value={search} onChange={(e) => setSearch(e.target.value)} />
       {!data ? <Loading error={error} /> : (
-        <Table head={[t("name"), t("email"), t("department"), t("jobTitle"), t("language"), t("smsConsent"), ""]}>
+        <Table head={[t("name"), t("email"), t("department"), t("jobTitle"), t("language"), ""]}>
           {data.filter((e) => `${e.name} ${e.email} ${e.department}`.toLowerCase().includes(search.toLowerCase())).map((e) => (
             <tr key={e.id}>
               <td>{e.name}</td><td>{e.email}</td><td>{e.department}</td><td>{e.job_title}</td><td>{e.language}</td>
-              <td>
-                {admin ? (
-                  <button
-                    className={`btn ${e.sms_consent ? "border-gold text-gold" : ""}`}
-                    disabled={action.busy || (!e.sms_consent && !e.phone)}
-                    title={!e.phone ? t("needsPhone") : t("smsConsentHint")}
-                    onClick={() => toggleSms(e)}
-                  >
-                    {e.sms_consent ? t("smsConsentOn") : t("smsConsentOff")}
-                  </button>
-                ) : (
-                  <span className="badge">{e.sms_consent ? t("smsConsentOn") : "—"}</span>
-                )}
-              </td>
               <td className="whitespace-nowrap">
                 {admin && <>
                   <button className="btn me-2" onClick={() => setForm(e)}>{t("edit")}</button>
@@ -97,7 +79,7 @@ export function Employees() {
               </td>
             </tr>
           ))}
-          {!data.length && <tr><td colSpan={7}>{t("empty")}</td></tr>}
+          {!data.length && <tr><td colSpan={6}>{t("empty")}</td></tr>}
         </Table>
       )}
     </Page>

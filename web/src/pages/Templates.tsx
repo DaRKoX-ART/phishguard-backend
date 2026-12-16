@@ -148,12 +148,6 @@ export function TemplateEditor() {
           <Field label={t("landingFields")}><textarea className="input h-28" dir={dir} value={form.landing_fields} onChange={(e) => set("landing_fields", e.target.value)} /></Field>
           <Field label={t("redFlags")}><textarea className="input h-28" dir={dir} value={form.red_flags} onChange={(e) => set("red_flags", e.target.value)} /></Field>
         </div>
-        <div className="card">
-          <Field label={t("smsText")}>
-            <textarea className="input h-20" dir={dir} maxLength={320} value={form.sms_text} onChange={(e) => set("sms_text", e.target.value)} />
-          </Field>
-          <p className="text-xs text-white/40">{form.sms_text.length}/320</p>
-        </div>
         <ErrorBox error={error} />
         <button className="btn-primary" disabled={busy}>{t("save")}</button>
       </form>

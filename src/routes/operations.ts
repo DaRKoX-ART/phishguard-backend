@@ -18,8 +18,10 @@ router.get("/operations/readiness", async (_req, res) => {
     { key: "public_website", ready: config.appUrl.startsWith("https://"), detail: config.appUrl },
     { key: "public_api", ready: config.apiUrl.startsWith("https://"), detail: config.apiUrl },
     { key: "mail_provider", ready: Boolean(config.mailProvider === "resend" ? config.resendKey : config.smtp), detail: config.mailProvider },
+    ...(config.smsFeatureEnabled ? [
     { key: "sms_provider", ready: smsConfigured(), detail: `Twilio ${config.smsMode}; configuration only` },
     { key: "sms_campaigns", ready: smsEnabled(), detail: config.smsMode === "trial" ? "Trial permits Twilio templates only. Custom campaigns require an upgraded account and dedicated sender." : "Account, sender and recipient permissions must be verified" },
+    ] : []),
     { key: "recipient_domains", ready: config.allowedDomains.length > 0 || config.allowedEmails.length > 0, detail: [...config.allowedDomains, ...config.allowedEmails].join(", ") || "Not configured" },
     { key: "sender", ready: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(config.smtpFrom) && !config.smtpFrom.endsWith(".local"), detail: config.smtpFrom },
     { key: "ai", ready: Boolean(config.aiKey), detail: `${config.aiProvider} / ${config.aiModel}; configuration only` },

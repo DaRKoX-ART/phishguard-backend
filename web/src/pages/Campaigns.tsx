@@ -114,7 +114,6 @@ export function CampaignForm() {
             <select className="input" value={form.delivery} onChange={(e) => setForm({ ...form, delivery: e.target.value })}>
               <option value="inbox">{t("delivery_inbox")}</option>
               <option value="email" disabled={!server.data?.emailEnabled}>{t("delivery_email")}</option>
-              <option value="sms" disabled={!server.data?.smsEnabled}>{t("delivery_sms")}</option>
             </select>
           </Field>
           <Field label={t("schedule")}><input type="datetime-local" className="input" value={form.scheduled_at} onChange={(e) => setForm({ ...form, scheduled_at: e.target.value })} /></Field>

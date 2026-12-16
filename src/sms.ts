@@ -8,8 +8,8 @@ let sendOverride: SendSms | undefined;
 /** Lets tests capture SMS instead of sending it. */
 export const setSmsSender = (send: SendSms | undefined) => { sendOverride = send; };
 
-export const smsConfigured = () => Boolean(sendOverride || config.twilio);
-export const smsEnabled = () => Boolean(sendOverride || (config.twilio && config.smsMode === "live"));
+export const smsConfigured = () => config.smsFeatureEnabled && Boolean(sendOverride || config.twilio);
+export const smsEnabled = () => config.smsFeatureEnabled && Boolean(sendOverride || (config.twilio && config.smsMode === "live"));
 let smsHttp: typeof fetch = (input, init) => fetch(input, init);
 export const setSmsHttp = (send?: typeof fetch) => { smsHttp = send ?? ((input, init) => fetch(input, init)); };
 
@@ -17,6 +17,7 @@ export const setSmsHttp = (send?: typeof fetch) => { smsHttp = send ?? ((input, 
 export const isPhone = (value: string) => /^\+[1-9]\d{6,14}$/.test(value);
 
 export async function sendSms(sms: Sms): Promise<void> {
+  if (!config.smsFeatureEnabled) throw new HttpError(503, "SMS is disabled for this deployment");
   if (!isPhone(sms.to)) throw new Error("Not a valid international phone number");
   if (sendOverride) return sendOverride(sms);
   if (config.smsMode === "trial") throw new HttpError(409, "Twilio trial permits provider templates only. Upgrade Twilio and configure a dedicated sender before sending custom campaign SMS.");
@@ -24,6 +25,7 @@ export async function sendSms(sms: Sms): Promise<void> {
 }
 
 export async function sendSmsVerification(to: string) {
+  if (!config.smsFeatureEnabled) throw new HttpError(503, "SMS is disabled for this deployment");
   if (config.smsMode === "trial" && !sendOverride) {
     return { ...await requestSms({ to, text: "sms_internal_alerts" }), contentMode: "provider_trial_template" };
   }

@@ -36,6 +36,7 @@ export const config = {
     .split(",")
     .map((d) => d.trim().toLowerCase())
     .filter(Boolean),
+  smsFeatureEnabled: env.SMS_ENABLED !== "false",
   smsMode: env.TWILIO_MODE === "trial" ? "trial" : "live",
   twilio: env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM_NUMBER
     ? { sid: env.TWILIO_ACCOUNT_SID, token: env.TWILIO_AUTH_TOKEN, from: env.TWILIO_FROM_NUMBER }

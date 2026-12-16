@@ -3,7 +3,7 @@ import { test, after } from "node:test";
 process.env.NODE_ENV = "test";
 const { config } = await import("../src/config.ts");
 const { sendSms, sendSmsVerification, smsConfigured, smsEnabled, setSmsHttp } = await import("../src/sms.ts");
-const original = { twilio: config.twilio, smsMode: config.smsMode };
+const original = { twilio: config.twilio, smsMode: config.smsMode, smsFeatureEnabled: config.smsFeatureEnabled };
 after(() => { Object.assign(config, original); setSmsHttp(); });
 test("Twilio trial blocks custom campaigns and sends only the provider verification template", async () => {
   config.twilio = { sid: "ACtest", token: "private-test-token", from: "+15551234567" };
@@ -37,4 +37,14 @@ test("live SMS preserves the actual personal content and sanitises provider erro
   await sendSms({ to: "+15551234568", text: "Hello Lina https://training.example/l/own-token" });
   setSmsHttp(async () => Response.json({ message: "private provider details" }, { status: 400 }));
   await assert.rejects(() => sendSmsVerification("+15551234568"), e => e instanceof Error && !e.message.includes("private provider details") && e.message.includes("HTTP 400"));
+});
+test("disabled SMS blocks both campaigns and verification before any provider request", async () => {
+  config.smsFeatureEnabled = false;
+  let called = false;
+  setSmsHttp(async () => { called = true; throw new Error("Unexpected provider request"); });
+  assert.equal(smsConfigured(), false);
+  assert.equal(smsEnabled(), false);
+  await assert.rejects(() => sendSms({ to: "+15551234568", text: "Test" }), /SMS is disabled/);
+  await assert.rejects(() => sendSmsVerification("+15551234568"), /SMS is disabled/);
+  assert.equal(called, false);
 });
