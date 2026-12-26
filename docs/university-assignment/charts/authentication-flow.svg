@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="495.27559055118115" height="225" preserveAspectRatio="xMinYMin meet" viewBox="0 0 495 225" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="495.27559055118115" height="225"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-225)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="150" width="140" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<text x="49.995" y="188.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,376) scale(1,-1)">Browser</text>
+			<text x="39.54" y="160" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,320) scale(1,-1)">POST /auth/login</text>
+			<rect x="175" y="150" width="145" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<text x="207.065" y="188.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,376) scale(1,-1)">Express + bcrypt</text>
+			<text x="190.812" y="160" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,320) scale(1,-1)">Compare stored password hash</text>
+			<rect x="355" y="150" width="140" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<text x="402.77" y="188.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,376) scale(1,-1)">Database</text>
+			<text x="391.544" y="160" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,320) scale(1,-1)">Current user + role</text>
+			<rect x="175" y="30" width="145" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<text x="204.43" y="70.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,141) scale(1,-1)">JWT: HS256 / 30m</text>
+			<text x="194.148" y="40" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,80) scale(1,-1)">Memory only; reload signs out</text>
+			<rect x="355" y="30" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<text x="383.875" y="70.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,141) scale(1,-1)">Each API request</text>
+			<text x="378.092" y="40" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,80) scale(1,-1)">JWT + role + auth_version</text>
+			<path d="M 140,180 L 175,180 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="175 180, 169 183, 169 177" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<path d="M 320,180 L 355,180 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="355 180, 349 183, 349 177" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<path d="M 245,150 L 245,95 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="245 95, 242 101, 248 101" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<path d="M 320,60 L 355,60 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="355 60, 349 63, 349 57" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<path d="M 425,95 L 425,150 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="425 150, 422 144, 428 144" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+		</g>
+	</g>
+</svg>

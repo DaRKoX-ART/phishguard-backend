@@ -1,0 +1,16 @@
+
+> web@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 637 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                      1.42 kB │ gzip:   0.66 kB
+dist/assets/index-C8Lk0qHo.css      43.62 kB │ gzip:   8.04 kB
+dist/assets/Assistant-Ddm0WlMe.js   25.81 kB │ gzip:   9.71 kB
+dist/assets/index-BiZz4Ymj.js      354.79 kB │ gzip: 115.89 kB
+dist/assets/Reports-CML2Y7My.js    476.54 kB │ gzip: 132.63 kB
+
+✓ built in 678ms

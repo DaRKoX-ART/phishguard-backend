@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="495.27559055118115" height="165" preserveAspectRatio="xMinYMin meet" viewBox="0 0 495 165" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="495.27559055118115" height="165"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-165)" style="clip-path: url(#clip)">
+		<g transform="">
+			<text x="129.048" y="145" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,290) scale(1,-1)">13-19 Dec</text>
+			<text x="204.048" y="145" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,290) scale(1,-1)">20-26 Dec</text>
+			<text x="273.712" y="145" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,290) scale(1,-1)">27 Dec-9 Jan</text>
+			<text x="354.712" y="145" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,290) scale(1,-1)">10-23 Jan</text>
+			<text x="423.932" y="145" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,290) scale(1,-1)">24 Jan-6 Feb</text>
+			<text x="3" y="120" style="font-family: Helvetica; font-size: 8px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,240) scale(1,-1)">Deployment</text>
+			<rect x="110" y="115" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="185" y="115" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="260" y="115" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="335" y="115" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="410" y="115" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="110" y="115" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<text x="3" y="95" style="font-family: Helvetica; font-size: 8px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,190) scale(1,-1)">Spec / tests</text>
+			<rect x="110" y="90" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="185" y="90" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="260" y="90" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="335" y="90" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="410" y="90" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="185" y="90" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(69%,54%,14%); fill-rule: evenodd;"/>
+			<text x="3" y="70" style="font-family: Helvetica; font-size: 8px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,140) scale(1,-1)">Evaluation / video</text>
+			<rect x="110" y="65" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="185" y="65" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="260" y="65" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="335" y="65" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="410" y="65" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="260" y="65" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<text x="3" y="45" style="font-family: Helvetica; font-size: 8px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,90) scale(1,-1)">Final report</text>
+			<rect x="110" y="40" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="185" y="40" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="260" y="40" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="335" y="40" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="410" y="40" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="335" y="40" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(69%,54%,14%); fill-rule: evenodd;"/>
+			<text x="3" y="20" style="font-family: Helvetica; font-size: 8px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,40) scale(1,-1)">Defence rehearsal</text>
+			<rect x="110" y="15" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="185" y="15" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="260" y="15" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="335" y="15" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="410" y="15" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<rect x="410" y="15" width="71" height="17" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+		</g>
+	</g>
+</svg>

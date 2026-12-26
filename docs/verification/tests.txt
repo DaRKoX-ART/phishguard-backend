@@ -1,0 +1,55 @@
+
+> server@1.0.0 test
+> node --test test/*.test.ts
+
+✔ AI and aggregate data require a manager role (3961.1571ms)
+✔ AI uses aggregate evidence and structured output without employee identities (82.3614ms)
+✔ AI never creates or launches campaigns from a suggestion (13.6546ms)
+✔ unknown campaign templates and departments are rejected (19.4257ms)
+✔ generated HTML is sanitised and links are restricted to the training placeholder (20.4013ms)
+✔ provider refusal, invalid JSON and incomplete answers have actionable errors (25.0782ms)
+✔ unconfigured AI is explicitly unavailable rather than a simulated response (7.8493ms)
+✔ image and request validation reject unsupported payloads (0.9495ms)
+✔ screenshot input is forwarded as vision content and template context is bounded (10.2631ms)
+HttpError: AI key rejected. Update the server configuration.
+    at file:///C:/Users/mdrwi/Desktop/Study/Final-Project/phishguard-v2/server/test/ai.test.ts:109:38
+    at provider (file:///C:/Users/mdrwi/Desktop/Study/Final-Project/phishguard-v2/server/src/ai.ts:113:33)
+    at runAi (file:///C:/Users/mdrwi/Desktop/Study/Final-Project/phishguard-v2/server/src/ai.ts:155:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///C:/Users/mdrwi/Desktop/Study/Final-Project/phishguard-v2/server/src/routes/ai.ts:24:14 {
+  status: 503
+}
+✔ safe provider failures reach the UI and are recorded as failures (26.7684ms)
+✔ Gemini adapter preserves instruction priority, role history, JSON constraints and inline images (2.647ms)
+✔ management routes need a token and the right role (7416.8566ms)
+✔ wrong password is rejected (480.3429ms)
+✔ campaign preview personalises the chosen employee without tracking an interaction (26.0375ms)
+✔ full flow: launch, open, click, submit, educate, report (156.3881ms)
+✔ email campaigns are sent with a personal link and tracking pixel (46.4807ms)
+✔ email to a domain outside the allow list is refused (13.1055ms)
+✔ a scheduled campaign launches when it is due (25.4728ms)
+✔ SMS requires explicit per-employee consent, never bulk (163.2537ms)
+✔ an awareness reminder is sent once to anyone who never clicked, never to those who did (46.3146ms)
+✔ reports measure whether an employee's click rate improves across campaigns over time (219.8452ms)
+✔ templates can be edited, are cleaned, and are protected while in use (87.0246ms)
+✔ embedded logos become deduplicated inline MIME attachments (3915.1315ms)
+✔ Resend receives the configured sender, inline attachments and the original personal link (11.7124ms)
+✔ provider verification requires the actual sender domain to be verified (2.7537ms)
+✔ readiness and email controls are admin-only and never return credentials (130.6362ms)
+✔ email test reports provider acceptance without claiming inbox delivery (466.0248ms)
+✔ risk score rises with clicks and submissions and falls with reports (1.763ms)
+✔ email is limited to exact allowed domains (0.3872ms)
+✔ template values are escaped and scripts are removed (6.5916ms)
+✔ CSV cells cannot start a spreadsheet formula (0.5269ms)
+✔ archive placeholders use each recipient's own name, email and organisation (0.5803ms)
+✔ embedded email logos survive sanitising while active data content is removed (1.6431ms)
+✔ SMS text is filled without HTML-escaping (0.3146ms)
+✔ only a plausible international phone number passes (0.3198ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10125.9002

@@ -1,0 +1,7 @@
+*.pdf binary
+*.pptx binary
+*.zip binary
+*.md text eol=lf
+*.py text eol=lf
+docs/university-assignment/originals/** -text -diff
+docs/university-assignment/evidence/** -text -whitespace

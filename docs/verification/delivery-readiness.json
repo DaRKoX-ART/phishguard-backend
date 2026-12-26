@@ -1,0 +1,64 @@
+{
+  "sms": "not configured; no real SMS sent",
+  "spa_settings_http": 200,
+  "health": {
+    "status": "ok",
+    "database": "ok"
+  },
+  "email_hosted": "not configured at time of check",
+  "website_http": 200,
+  "readiness": {
+    "status": "needs_setup",
+    "checks": [
+      {
+        "key": "database",
+        "ready": true,
+        "detail": "PostgreSQL"
+      },
+      {
+        "key": "persistent_database",
+        "ready": true,
+        "detail": "External PostgreSQL required for Render hosting"
+      },
+      {
+        "key": "public_website",
+        "ready": true,
+        "detail": "https://phish-guard.tech"
+      },
+      {
+        "key": "public_api",
+        "ready": true,
+        "detail": "https://phishguard-api-n793.onrender.com"
+      },
+      {
+        "key": "mail_provider",
+        "ready": false,
+        "detail": "resend"
+      },
+      {
+        "key": "sms_provider",
+        "ready": false,
+        "detail": "Twilio; account, sender and recipient permissions must be verified"
+      },
+      {
+        "key": "recipient_domains",
+        "ready": true,
+        "detail": "phish-guard.tech"
+      },
+      {
+        "key": "sender",
+        "ready": true,
+        "detail": "training@phish-guard.tech"
+      },
+      {
+        "key": "ai",
+        "ready": true,
+        "detail": "gemini / gemini-3.5-flash-lite; configuration only"
+      }
+    ],
+    "note": "Configuration checks do not prove email inbox delivery, continuous availability, or completed acceptance testing."
+  },
+  "login": "passed",
+  "email_local": "provider accepted; recipient confirmed receipt in conversation",
+  "checked_at": "2026-12-15T08:52:21.5218024Z"
+}

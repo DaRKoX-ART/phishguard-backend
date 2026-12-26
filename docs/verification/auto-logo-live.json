@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-14",
+  "bounds": {
+    "left": 150,
+    "top": 105,
+    "right": 468,
+    "bottom": 160
+  },
+  "original_logo_embedded": true,
+  "crop_width": 223,
+  "crop_height": 44,
+  "personalised": true,
+  "training_link": true,
+  "suggestions": [
+    "Test the template in an active training campaign",
+    "Review employee susceptibility rates after campaign delivery",
+    "Export campaign results to CSV for compliance reporting",
+    "Conduct follow-up phishing awareness training for clickers",
+    "Inspect delivery logs to ensure all target domains received messages",
+    "Explore additional template variations in the catalogue"
+  ]
+}

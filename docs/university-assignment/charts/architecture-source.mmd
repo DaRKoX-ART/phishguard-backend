@@ -1,0 +1,44 @@
+flowchart LR
+ B[Browser: Admin / HR / Employee] -->|HTTPS| F[Hostinger: React + Vite]
+ F -->|REST + Bearer JWT| A[Render: Express API]
+ A --> D[(Neon PostgreSQL)]
+ A -->|HTTPS send| R[Resend]
+ A -->|aggregate context / authorized image| G[Google Gemini]
+ S[In-process scheduler: 30 seconds] --> A
+ T[Test runner] --> P[(PGlite memory)]
+
+
+flowchart TD
+ UI[React pages + memory token] --> HTTP[api.ts request wrapper]
+ HTTP --> ROUTES[Express routes + auth + Zod]
+ ROUTES --> DOMAIN[delivery / render / stats / ai]
+ ROUTES --> DB[db.ts query + transaction]
+ DOMAIN --> DB
+ DOMAIN --> ADAPTER[mailer / SMS dormant / AI transport]
+
+
+erDiagram
+ TEMPLATES ||--o{ CAMPAIGNS : base_template
+ TEMPLATES ||--o{ RECIPIENTS : language_variant
+ CAMPAIGNS ||--o{ RECIPIENTS : contains
+ EMPLOYEES ||--o{ RECIPIENTS : targeted
+ USERS ||--o{ AI_ACTIVITY : performs
+ CAMPAIGNS ||--o{ MAIL_CONTENT : freezes
+ TEMPLATES ||--o{ MAIL_CONTENT : snapshots
+ MAIL_CONTENT ||--o{ MAIL_JOBS : supplies
+ RECIPIENTS ||--o{ MAIL_JOBS : delivery
+ MAIL_EVENTS }o..o{ MAIL_JOBS : provider_message_id_logical
+
+
+sequenceDiagram
+ participant U as Browser
+ participant A as Express
+ participant D as Database
+ U->>A: POST /auth/login (credentials)
+ A->>D: user by normalized email
+ A->>A: bcrypt compare
+ A-->>U: JWT exp 30m + auth_version + user
+ U->>A: Authorization Bearer JWT
+ A->>A: verify HS256
+ A->>D: reload current role
+ A-->>U: allow or 401/403

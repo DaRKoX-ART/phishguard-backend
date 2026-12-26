@@ -1,0 +1,70 @@
+{
+  "measured_at": "2026-12-26T15:37:01.978Z",
+  "database": "disposable PostgreSQL",
+  "platform": "linux",
+  "node": "v24.24.0",
+  "synthetic_employees": 250,
+  "synthetic_campaigns": 210,
+  "synthetic_recipients": 52500,
+  "runs_ms": [
+    214,
+    196,
+    177,
+    184,
+    175
+  ],
+  "p50_ms": 184,
+  "p95_ms": 214,
+  "json_bytes": 98833,
+  "csv_rows": 52500,
+  "csv_ms": 350,
+  "query_plan": [
+    {
+      "QUERY PLAN": [
+        {
+          "Plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.29,
+            "Total Cost": 367.27,
+            "Plan Rows": 249,
+            "Plan Width": 4,
+            "Actual Startup Time": 0.017,
+            "Actual Total Time": 0.075,
+            "Actual Rows": 250,
+            "Actual Loops": 1,
+            "Plans": [
+              {
+                "Node Type": "Index Only Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "recipients_campaign_id_idx",
+                "Relation Name": "recipients",
+                "Alias": "recipients",
+                "Startup Cost": 0.29,
+                "Total Cost": 367.27,
+                "Plan Rows": 249,
+                "Plan Width": 4,
+                "Actual Startup Time": 0.016,
+                "Actual Total Time": 0.057,
+                "Actual Rows": 250,
+                "Actual Loops": 1,
+                "Index Cond": "(campaign_id = 1)",
+                "Rows Removed by Index Recheck": 0,
+                "Heap Fetches": 250
+              }
+            ]
+          },
+          "Planning Time": 0.063,
+          "Triggers": [],
+          "Execution Time": 0.091
+        }
+      ]
+    }
+  ],
+  "assertions": "passed",
+  "limitations": "Synthetic isolated benchmark; not a production SLA, email throughput test or proof of availability."
+}

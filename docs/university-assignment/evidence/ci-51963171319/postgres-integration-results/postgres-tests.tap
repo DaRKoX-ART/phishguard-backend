@@ -1,0 +1,13 @@
+
+> server@1.0.0 test:postgres
+> node --test test/postgres.integration.ts
+
+✔ PostgreSQL pool transaction rolls back all mutations and releases the client (87.2481ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 225.190731

@@ -1,0 +1,443 @@
+
+> server@1.0.0 test:coverage
+> node test/run-tests.mjs --coverage
+
+TAP version 13
+# Subtest: AI and aggregate data require a manager role
+ok 1 - AI and aggregate data require a manager role
+  ---
+  duration_ms: 5816.6208
+  type: 'test'
+  ...
+# Subtest: AI uses aggregate evidence and structured output without employee identities
+ok 2 - AI uses aggregate evidence and structured output without employee identities
+  ---
+  duration_ms: 113.1554
+  type: 'test'
+  ...
+# Subtest: AI never creates or launches campaigns from a suggestion
+ok 3 - AI never creates or launches campaigns from a suggestion
+  ---
+  duration_ms: 18.4111
+  type: 'test'
+  ...
+# Subtest: unknown campaign templates and departments are rejected
+ok 4 - unknown campaign templates and departments are rejected
+  ---
+  duration_ms: 26.4026
+  type: 'test'
+  ...
+# Subtest: generated HTML is sanitised and links are restricted to the training placeholder
+ok 5 - generated HTML is sanitised and links are restricted to the training placeholder
+  ---
+  duration_ms: 29.8212
+  type: 'test'
+  ...
+# Subtest: missing screenshot greeting is repaired in each language without duplicating existing greetings
+ok 6 - missing screenshot greeting is repaired in each language without duplicating existing greetings
+  ---
+  duration_ms: 95.1161
+  type: 'test'
+  ...
+# Subtest: provider refusal, invalid JSON and incomplete answers have actionable errors
+ok 7 - provider refusal, invalid JSON and incomplete answers have actionable errors
+  ---
+  duration_ms: 40.2128
+  type: 'test'
+  ...
+# Subtest: unconfigured AI is explicitly unavailable rather than a simulated response
+ok 8 - unconfigured AI is explicitly unavailable rather than a simulated response
+  ---
+  duration_ms: 13.8352
+  type: 'test'
+  ...
+# Subtest: image and request validation reject unsupported payloads
+ok 9 - image and request validation reject unsupported payloads
+  ---
+  duration_ms: 1.6592
+  type: 'test'
+  ...
+# Subtest: original logo bytes survive generation without accepting model image URLs
+ok 10 - original logo bytes survive generation without accepting model image URLs
+  ---
+  duration_ms: 54.6299
+  type: 'test'
+  ...
+# Subtest: screenshot input is forwarded as vision content and template context is bounded
+ok 11 - screenshot input is forwarded as vision content and template context is bounded
+  ---
+  duration_ms: 13.1461
+  type: 'test'
+  ...
+# Subtest: screenshot templates automatically embed a cropped logo without a manual logo field
+ok 12 - screenshot templates automatically embed a cropped logo without a manual logo field
+  ---
+  duration_ms: 76.9149
+  type: 'test'
+  ...
+# HttpError: AI key rejected. Update the server configuration.
+#     at file:///C:/Users/mdrwi/.codex/worktrees/university-quality-review/phishguard-backend/test/ai.test.ts:171:38
+#     at provider (file:///C:/Users/mdrwi/.codex/worktrees/university-quality-review/phishguard-backend/src/ai.ts:123:33)
+#     at runAi (file:///C:/Users/mdrwi/.codex/worktrees/university-quality-review/phishguard-backend/src/ai.ts:171:26)
+#     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+#     at async file:///C:/Users/mdrwi/.codex/worktrees/university-quality-review/phishguard-backend/src/routes/ai.ts:24:14 {
+#   status: 503
+# }
+# Subtest: safe provider failures reach the UI and are recorded as failures
+ok 13 - safe provider failures reach the UI and are recorded as failures
+  ---
+  duration_ms: 30.8597
+  type: 'test'
+  ...
+# Subtest: Gemini adapter preserves instruction priority, role history, JSON constraints and inline images
+ok 14 - Gemini adapter preserves instruction priority, role history, JSON constraints and inline images
+  ---
+  duration_ms: 3.4673
+  type: 'test'
+  ...
+# Subtest: management routes need a token and the right role
+ok 15 - management routes need a token and the right role
+  ---
+  duration_ms: 10666.6362
+  type: 'test'
+  ...
+# Subtest: wrong password is rejected
+ok 16 - wrong password is rejected
+  ---
+  duration_ms: 550.8257
+  type: 'test'
+  ...
+# Subtest: report and CSV endpoints reject reversed date ranges
+ok 17 - report and CSV endpoints reject reversed date ranges
+  ---
+  duration_ms: 56.6182
+  type: 'test'
+  ...
+# Subtest: multibyte passwords exceeding bcrypt's byte limit are rejected before hashing
+ok 18 - multibyte passwords exceeding bcrypt's byte limit are rejected before hashing
+  ---
+  duration_ms: 11.8486
+  type: 'test'
+  ...
+# Subtest: campaign preview personalises the chosen employee without tracking an interaction
+ok 19 - campaign preview personalises the chosen employee without tracking an interaction
+  ---
+  duration_ms: 27.3592
+  type: 'test'
+  ...
+# Subtest: full flow: launch, open, click, submit, educate, report
+ok 20 - full flow: launch, open, click, submit, educate, report
+  ---
+  duration_ms: 232.6993
+  type: 'test'
+  ...
+# Subtest: email campaigns are sent with a personal link and tracking pixel
+ok 21 - email campaigns are sent with a personal link and tracking pixel
+  ---
+  duration_ms: 80.1848
+  type: 'test'
+  ...
+# Subtest: email to a domain outside the allow list is refused
+ok 22 - email to a domain outside the allow list is refused
+  ---
+  duration_ms: 12.81
+  type: 'test'
+  ...
+# Subtest: a scheduled campaign launches when it is due
+ok 23 - a scheduled campaign launches when it is due
+  ---
+  duration_ms: 32.0145
+  type: 'test'
+  ...
+# Subtest: SMS requires explicit per-employee consent, never bulk
+ok 24 - SMS requires explicit per-employee consent, never bulk
+  ---
+  duration_ms: 133.0072
+  type: 'test'
+  ...
+# Subtest: an awareness reminder is sent once to anyone who never clicked, never to those who did
+ok 25 - an awareness reminder is sent once to anyone who never clicked, never to those who did
+  ---
+  duration_ms: 110.8762
+  type: 'test'
+  ...
+# Subtest: reports measure whether an employee's click rate improves across campaigns over time
+ok 26 - reports measure whether an employee's click rate improves across campaigns over time
+  ---
+  duration_ms: 252.9603
+  type: 'test'
+  ...
+# Subtest: templates can be edited, are cleaned, and are protected while in use
+ok 27 - templates can be edited, are cleaned, and are protected while in use
+  ---
+  duration_ms: 111.443
+  type: 'test'
+  ...
+# Subtest: password changes revoke every old session while leaving other users signed in
+ok 28 - password changes revoke every old session while leaving other users signed in
+  ---
+  duration_ms: 3815.2288
+  type: 'test'
+  ...
+# Subtest: employee deletion preserves referenced campaign history
+ok 29 - employee deletion preserves referenced campaign history
+  ---
+  duration_ms: 22.1958
+  type: 'test'
+  ...
+# Subtest: sessions older than thirty minutes are rejected even if a legacy token has a longer expiry
+ok 30 - sessions older than thirty minutes are rejected even if a legacy token has a longer expiry
+  ---
+  duration_ms: 10.9173
+  type: 'test'
+  ...
+# Subtest: vision coordinates crop the original source pixels at the correct dimensions
+ok 31 - vision coordinates crop the original source pixels at the correct dimensions
+  ---
+  duration_ms: 34.7123
+  type: 'test'
+  ...
+# Subtest: flat-header pixel measurements recover source padding, ink sizes and CTA dimensions
+ok 32 - flat-header pixel measurements recover source padding, ink sizes and CTA dimensions
+  ---
+  duration_ms: 61.9097
+  type: 'test'
+  ...
+# Subtest: durable queue snapshots content, deduplicates enqueue and claims jobs across workers
+ok 33 - durable queue snapshots content, deduplicates enqueue and claims jobs across workers
+  ---
+  duration_ms: 5999.2509
+  type: 'test'
+  ...
+# Subtest: Resend retry uses the exact same payload and key and persists the returned provider ID
+ok 34 - Resend retry uses the exact same payload and key and persists the returned provider ID
+  ---
+  duration_ms: 101.6312
+  type: 'test'
+  ...
+# Subtest: provider-accepted crash recovery reuses idempotency instead of issuing a new message
+ok 35 - provider-accepted crash recovery reuses idempotency instead of issuing a new message
+  ---
+  duration_ms: 62.65
+  type: 'test'
+  ...
+# Subtest: expired deduplication windows and uncertain SMTP sends stop for review without a resend
+ok 36 - expired deduplication windows and uncertain SMTP sends stop for review without a resend
+  ---
+  duration_ms: 85.8521
+  type: 'test'
+  ...
+# Subtest: definitive provider rejection marks failure once and never schedules a blind retry
+ok 37 - definitive provider rejection marks failure once and never schedules a blind retry
+  ---
+  duration_ms: 65.0429
+  type: 'test'
+  ...
+# Subtest: exhausted ambiguous retries and overdue retry jobs require review
+ok 38 - exhausted ambiguous retries and overdue retry jobs require review
+  ---
+  duration_ms: 54.5046
+  type: 'test'
+  ...
+# Subtest: a late click or bounce cancels queued awareness reminders before sending
+ok 39 - a late click or bounce cancels queued awareness reminders before sending
+  ---
+  duration_ms: 104.5107
+  type: 'test'
+  ...
+# Subtest: signed raw webhooks reject forgeries and stale requests and deduplicate out-of-order events
+ok 40 - signed raw webhooks reject forgeries and stale requests and deduplicate out-of-order events
+  ---
+  duration_ms: 200.7763
+  type: 'test'
+  ...
+# Subtest: a webhook arriving before receipt persistence is reconciled when the worker commits
+ok 41 - a webhook arriving before receipt persistence is reconciled when the worker commits
+  ---
+  duration_ms: 89.0573
+  type: 'test'
+  ...
+# Subtest: embedded logos become deduplicated inline MIME attachments
+ok 42 - embedded logos become deduplicated inline MIME attachments
+  ---
+  duration_ms: 5914.9727
+  type: 'test'
+  ...
+# Subtest: Resend receives the configured sender, inline attachments and the original personal link
+ok 43 - Resend receives the configured sender, inline attachments and the original personal link
+  ---
+  duration_ms: 13.8427
+  type: 'test'
+  ...
+# Subtest: provider verification requires the actual sender domain to be verified
+ok 44 - provider verification requires the actual sender domain to be verified
+  ---
+  duration_ms: 1.9146
+  type: 'test'
+  ...
+# Subtest: sending-only keys do not claim successful domain verification
+ok 45 - sending-only keys do not claim successful domain verification
+  ---
+  duration_ms: 0.8338
+  type: 'test'
+  ...
+# Subtest: readiness and email controls are admin-only and never return credentials
+ok 46 - readiness and email controls are admin-only and never return credentials
+  ---
+  duration_ms: 168.0865
+  type: 'test'
+  ...
+# Subtest: email test reports provider acceptance without claiming inbox delivery
+ok 47 - email test reports provider acceptance without claiming inbox delivery
+  ---
+  duration_ms: 443.9957
+  type: 'test'
+  ...
+# Subtest: measured HTML keeps editable text and overrides model typography and spacing
+ok 48 - measured HTML keeps editable text and overrides model typography and spacing
+  ---
+  duration_ms: 37.2642
+  type: 'test'
+  ...
+# Subtest: SMS verification requires an admin and stored per-employee consent
+ok 49 - SMS verification requires an admin and stored per-employee consent
+  ---
+  duration_ms: 6052.4852
+  type: 'test'
+  ...
+# Subtest: exact allowed inboxes satisfy recipient readiness without allowing their whole domain
+ok 50 - exact allowed inboxes satisfy recipient readiness without allowing their whole domain
+  ---
+  duration_ms: 14.1746
+  type: 'test'
+  ...
+# Subtest: Twilio trial blocks custom campaigns and sends only the provider verification template
+ok 51 - Twilio trial blocks custom campaigns and sends only the provider verification template
+  ---
+  duration_ms: 67.0889
+  type: 'test'
+  ...
+# Subtest: live SMS preserves the actual personal content and sanitises provider errors
+ok 52 - live SMS preserves the actual personal content and sanitises provider errors
+  ---
+  duration_ms: 1.7041
+  type: 'test'
+  ...
+# Subtest: disabled SMS blocks both campaigns and verification before any provider request
+ok 53 - disabled SMS blocks both campaigns and verification before any provider request
+  ---
+  duration_ms: 0.5873
+  type: 'test'
+  ...
+# Subtest: failed recipient replacement rolls back the campaign and preserves its original tokens
+ok 54 - failed recipient replacement rolls back the campaign and preserves its original tokens
+  ---
+  duration_ms: 5648.3505
+  type: 'test'
+  ...
+# Subtest: email table colours and dimensions survive sanitising while executable attributes do not
+ok 55 - email table colours and dimensions survive sanitising while executable attributes do not
+  ---
+  duration_ms: 11.5271
+  type: 'test'
+  ...
+# Subtest: risk score rises with clicks and submissions and falls with reports
+ok 56 - risk score rises with clicks and submissions and falls with reports
+  ---
+  duration_ms: 0.7946
+  type: 'test'
+  ...
+# Subtest: email is limited to exact allowed domains
+ok 57 - email is limited to exact allowed domains
+  ---
+  duration_ms: 0.4185
+  type: 'test'
+  ...
+# Subtest: an individually allowed test inbox does not allow its whole public email domain
+ok 58 - an individually allowed test inbox does not allow its whole public email domain
+  ---
+  duration_ms: 0.2593
+  type: 'test'
+  ...
+# Subtest: template values are escaped and scripts are removed
+ok 59 - template values are escaped and scripts are removed
+  ---
+  duration_ms: 1.9603
+  type: 'test'
+  ...
+# Subtest: CSV cells cannot start a spreadsheet formula
+ok 60 - CSV cells cannot start a spreadsheet formula
+  ---
+  duration_ms: 0.5173
+  type: 'test'
+  ...
+# Subtest: archive placeholders use each recipient's own name, email and organisation
+ok 61 - archive placeholders use each recipient's own name, email and organisation
+  ---
+  duration_ms: 0.6599
+  type: 'test'
+  ...
+# Subtest: embedded email logos survive sanitising while active data content is removed
+ok 62 - embedded email logos survive sanitising while active data content is removed
+  ---
+  duration_ms: 1.8656
+  type: 'test'
+  ...
+# Subtest: SMS text is filled without HTML-escaping
+ok 63 - SMS text is filled without HTML-escaping
+  ---
+  duration_ms: 0.3505
+  type: 'test'
+  ...
+# Subtest: only a plausible international phone number passes
+ok 64 - only a plausible international phone number passes
+  ---
+  duration_ms: 0.5663
+  type: 'test'
+  ...
+1..64
+# tests 64
+# suites 0
+# pass 64
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18181.464
+# start of coverage report
+# ------------------------------------------------------------------------------------
+# file                  | line % | branch % | funcs % | uncovered lines
+# ------------------------------------------------------------------------------------
+# src                   |        |          |         | 
+#  ai.ts                |  87.35 |    80.65 |   72.41 | 125-134 136-150 231-237
+#  app.ts               |  97.87 |    60.00 |   60.00 | 34
+#  auth.ts              | 100.00 |    90.48 |  100.00 | 
+#  config.ts            |  95.83 |    15.79 |  100.00 | 11-12
+#  db.ts                |  61.11 |    92.31 |   75.00 | 16-36
+#  delivery.ts          |  92.48 |    75.00 |   76.47 | 53 57-58 84-88 105-106
+#  http.ts              | 100.00 |    87.50 |  100.00 | 
+#  imageAssets.ts       | 100.00 |    79.52 |  100.00 | 
+#  mailer.ts            |  85.48 |    72.92 |   82.35 | 66-75 84-85 91-93 114 122-123
+#  mailQueue.ts         | 100.00 |    96.77 |  100.00 | 
+#  providerJson.ts      | 100.00 |    66.67 |  100.00 | 
+#  render.ts            | 100.00 |    89.55 |   94.44 | 
+#  restoreTemplates.ts  |  77.42 |    75.00 |  100.00 | 25-31
+#  routes               |        |          |         | 
+#   ai.ts               | 100.00 |   100.00 |   60.00 | 
+#   auth.ts             |  91.38 |    88.24 |   75.00 | 34 52-55
+#   campaigns.ts        |  84.40 |    80.95 |   76.47 | 69 99-112 132-138
+#   employees.ts        |  86.02 |    83.33 |   90.91 | 56-66 88-89
+#   inbox.ts            |  91.18 |    75.00 |  100.00 | 17-19
+#   mailWebhook.ts      | 100.00 |    50.00 |  100.00 | 
+#   operations.ts       | 100.00 |    66.67 |   85.71 | 
+#   reports.ts          | 100.00 |    84.62 |   92.86 | 
+#   templates.ts        |  97.70 |    90.48 |  100.00 | 36-37
+#   tracking.ts         | 100.00 |   100.00 |  100.00 | 
+#  screenshot.ts        |  89.71 |    29.41 |   66.67 | 54-57 63-65
+#  seed.ts              | 100.00 |    66.67 |  100.00 | 
+#  sms.ts               | 100.00 |    83.33 |   72.73 | 
+#  stats.ts             | 100.00 |   100.00 |  100.00 | 
+# ------------------------------------------------------------------------------------
+# all files             |  92.44 |    80.05 |   84.05 | 
+# ------------------------------------------------------------------------------------
+# end of coverage report
