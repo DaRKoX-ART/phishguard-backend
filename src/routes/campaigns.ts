@@ -74,8 +74,8 @@ router.get("/campaigns/:id", auth("admin", "hr"), async (req, res) => {
   // The personal link token is only exposed to admins.
   const recipients = await query(
     `SELECT r.id, r.employee_id, r.error, r.sent_at, r.opened_at, r.clicked_at, r.submitted_at, r.educated_at, r.reported_at,
-            e.name, e.email, e.department ${res.locals.user.role === "admin" ? ", r.token" : ""}
-       FROM recipients r JOIN employees e ON e.id = r.employee_id WHERE r.campaign_id = $1 ORDER BY e.name`,
+            e.name, e.email, e.department, m.state AS delivery_state, m.provider_status, m.provider_event_at, m.last_error AS delivery_note ${res.locals.user.role === "admin" ? ", r.token, m.provider_message_id" : ""}
+       FROM recipients r JOIN employees e ON e.id = r.employee_id LEFT JOIN mail_jobs m ON m.recipient_id=r.id AND m.kind='campaign' WHERE r.campaign_id = $1 ORDER BY e.name`,
     [found.id],
   );
   res.json({ ...found, recipients });
@@ -123,13 +123,18 @@ router.post("/campaigns/:id/launch", auth("admin"), async (req, res) => {
 });
 
 router.post("/campaigns/:id/complete", auth("admin"), async (req, res) => {
-  const done = await one("UPDATE campaigns SET status='completed', completed_at=now() WHERE id=$1 AND status='running' RETURNING id", [idParam(req)]);
-  if (!done) throw new HttpError(409, "Only a running campaign can be completed");
+  const done = await one("UPDATE campaigns SET status='completed', completed_at=now() WHERE id=$1 AND status='running' AND NOT EXISTS (SELECT 1 FROM recipients WHERE campaign_id=$1 AND sent_at IS NULL AND error IS NULL) RETURNING id", [idParam(req)]);
+  if (!done) throw new HttpError(409, "Only a running campaign with no pending deliveries can be completed");
   res.json(await findCampaign(done.id));
 });
 
 router.delete("/campaigns/:id", auth("admin"), async (req, res) => {
-  await query("DELETE FROM campaigns WHERE id = $1", [idParam(req)]);
+  const id=idParam(req);
+  await transaction(async run=>{
+    await run('SELECT id FROM campaigns WHERE id=$1 FOR UPDATE',[id]);
+    if ((await run("SELECT id FROM mail_jobs WHERE content_id IN (SELECT id FROM mail_content WHERE campaign_id=$1) AND state='sending' LIMIT 1",[id])).length) throw new HttpError(409,'Delivery is in progress. Wait for the worker before deleting this campaign.');
+    await run('DELETE FROM campaigns WHERE id=$1',[id]);
+  });
   res.status(204).end();
 });
 

@@ -304,3 +304,11 @@ test("employee deletion preserves referenced campaign history", async () => {
   const unused = (await call("POST", "/employees", admin, { name: "Unused", email: "unused@company.demo" })).body;
   assert.equal((await call("DELETE", `/employees/${unused.id}`, admin)).status, 204);
 });
+
+test('sessions older than thirty minutes are rejected even if a legacy token has a longer expiry',async()=>{
+  const {default:jwt}=await import('jsonwebtoken');const {config}=await import('../src/config.ts');
+  const [{id}]=await query("SELECT id FROM users WHERE email='boss@company.demo'");
+  const old=jwt.sign({sub:String(id),av:0,iat:Math.floor(Date.now()/1000)-31*60},config.jwtSecret,{expiresIn:'8h'});
+  assert.equal((await call('GET','/auth/me',old)).status,401);
+  assert.equal((await call('GET','/auth/me',admin)).status,200);
+});

@@ -196,7 +196,7 @@ export function CampaignDetail() {
           <tr key={r.id}>
             <td>{r.name}<div className="text-xs text-white/40">{r.email}</div></td>
             <td>{r.department}</td>
-            <td className={r.error ? "text-bad" : ""} title={r.error ?? ""}>{r.error ? t("failed") : time(r.sent_at)}</td>
+              <td className={r.error ? "text-bad" : ""} title={r.error ?? r.delivery_note ?? ""}>{r.error ? t("failed") : time(r.sent_at)}{r.delivery_state && <div className="mt-1 text-xs text-white/60">{t(`mailState_${r.provider_status ?? r.delivery_state}` as any)}</div>}</td>
             <td>{time(r.opened_at)}</td><td>{time(r.clicked_at)}</td><td>{time(r.submitted_at)}</td><td>{time(r.reported_at)}</td>
             <td>{r.token && c.status === "running" && <button className="btn" onClick={() => copy(r)}>{copied === r.id ? t("copied") : t("copyLink")}</button>}</td>
           </tr>

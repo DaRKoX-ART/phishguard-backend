@@ -2,8 +2,16 @@ import nodemailer from "nodemailer";
 import { config } from "./config.ts";
 import { HttpError } from "./http.ts";
 
-export interface Mail { to: string; fromName: string; subject: string; html: string }
-export type Send = (mail: Mail) => Promise<void>;
+export interface Mail { to: string; fromName: string; subject: string; html: string; idempotencyKey?: string; fromAddress?: string; provider?: string }
+export interface MailReceipt { id?: string }
+export type Send = (mail: Mail) => Promise<MailReceipt | void>;
+export class MailDeliveryError extends HttpError {
+  retryable: boolean;
+  ambiguous: boolean;
+  constructor(status: number, message: string, retryable: boolean, ambiguous: boolean) {
+    super(status, message); this.retryable=retryable; this.ambiguous=ambiguous;
+  }
+}
 
 let sendOverride: Send | undefined;
 let transport: ReturnType<typeof nodemailer.createTransport> | undefined;
@@ -39,18 +47,20 @@ export function inlineImages(html: string) {
 let httpSend: typeof fetch = (input, init) => fetch(input, init);
 export const setMailHttp = (send?: typeof fetch) => { httpSend = send ?? ((input, init) => fetch(input, init)); };
 
-async function resendRequest(path: string, body?: unknown) {
+async function resendRequest(path: string, body?: unknown, idempotencyKey?: string) {
   let response: Response;
   try {
     response = await httpSend(`https://api.resend.com${path}`, {
       method: body ? "POST" : "GET", signal: AbortSignal.timeout(30000),
-      headers: { Authorization: `Bearer ${config.resendKey}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${config.resendKey}`, "Content-Type": "application/json", ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
-  } catch { throw new HttpError(502, "Could not reach the email provider. Check connectivity and try again."); }
-  if (!response.ok) throw new HttpError(response.status === 429 ? 429 : response.status===403?403:502,
-    response.status === 429 ? "Email provider limit reached. Try again later." : `Email provider rejected the request (HTTP ${response.status}). Check the key and verified sending domain.`);
-  return response.json();
+  } catch { throw new MailDeliveryError(502, "Email provider connection failed; acceptance is unknown.", true, true); }
+  if (!response.ok) throw new MailDeliveryError(response.status === 429 ? 429 : response.status===403?403:502,
+    response.status === 429 ? "Email provider limit reached. Try again later." : `Email provider rejected the request (HTTP ${response.status}). Check the key and verified sending domain.`,
+    response.status === 429 || response.status >= 500, response.status >= 500);
+  try { return await response.json(); }
+  catch { throw new MailDeliveryError(502, "Email provider returned an unreadable receipt; acceptance is unknown.", true, true); }
 }
 
 function smtpTransport() {
@@ -83,29 +93,32 @@ export async function verifyMail() {
   return { provider: "SMTP", connection: "verified", senderDomain: config.smtpFrom.split("@")[1], inboxDelivery: "not_tested" };
 }
 
-export async function sendMail(mail: Mail): Promise<void> {
+export async function sendMail(mail: Mail): Promise<MailReceipt | void> {
   if (!recipientAllowed(mail.to)) throw new Error("Recipient domain is not in ALLOWED_RECIPIENT_DOMAINS");
   if (sendOverride) return sendOverride(mail);
   const prepared = inlineImages(mail.html);
-  if (config.mailProvider === "resend") {
+  if ((mail.provider ?? config.mailProvider) === "resend") {
     if (!config.resendKey) throw new HttpError(503, "The email provider API key is missing");
     // Keep the campaign worker below the provider's low-volume burst limit.
     const slot = Math.max(Date.now(), nextResendSlot);
     nextResendSlot = slot + 600;
     if (slot > Date.now()) await new Promise((resolve) => setTimeout(resolve, slot - Date.now()));
-    await resendRequest("/emails", {
-      from: `${mail.fromName.replace(/[<>\r\n"]/g, "")} <${config.smtpFrom}>`, to: [mail.to], subject: mail.subject,
+    const receipt = await resendRequest("/emails", {
+      from: `${mail.fromName.replace(/[<>\r\n"]/g, "")} <${mail.fromAddress ?? config.smtpFrom}>`, to: [mail.to], subject: mail.subject,
       html: prepared.html, headers: { "X-PhishGuard-Simulation": "true" },
       attachments: prepared.attachments.map((a) => ({ filename: a.filename, content: a.content.toString("base64"), content_type: a.contentType, content_id: a.cid })),
-    });
-    return;
+    }, mail.idempotencyKey);
+    if (typeof receipt?.id !== "string" || !receipt.id) throw new MailDeliveryError(502, "Email provider receipt has no message ID; acceptance is unknown.", true, true);
+    return { id: receipt.id };
   }
-  await smtpTransport().sendMail({
-    from: { name: mail.fromName, address: config.smtpFrom },
+  try { const receipt = await smtpTransport().sendMail({
+    from: { name: mail.fromName, address: mail.fromAddress ?? config.smtpFrom },
     to: mail.to,
     subject: mail.subject,
     html: prepared.html,
     attachments: prepared.attachments,
     headers: { "X-PhishGuard-Simulation": "true" },
   });
+    return { id: receipt.messageId };
+  } catch { throw new MailDeliveryError(502, "SMTP acceptance is uncertain; review before retrying.", false, true); }
 }

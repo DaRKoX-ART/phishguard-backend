@@ -39,6 +39,8 @@ function Overview({ data }: { data: any }) {
     <>
       <div className="flex items-center gap-2 text-sm">{t("risk")}: <Risk risk={data.totals.risk} level={data.totals.level} /></div>
       <Stats totals={data.totals} />
+      {!!data.limits?.truncated?.length && <p role="status" className="card text-sm text-gold">{t('reportLimited')}</p>}
+      {data.delivery && <div className="card flex flex-wrap gap-6 text-sm"><span>{t('deliveredServer')}: {data.delivery.delivered}</span><span>{t('bouncedMail')}: {data.delivery.bounced}</span><span>{t('needsReview')}: {data.delivery.needs_review}</span></div>}
       <div className="grid gap-4 xl:grid-cols-2">
         <Chart title={t("funnel")}>
           <BarChart data={funnel}>

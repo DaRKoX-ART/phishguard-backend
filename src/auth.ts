@@ -10,7 +10,7 @@ export interface User { id: number; email: string; name: string; role: Role }
 
 export const hashPassword = (password: string) => bcrypt.hash(password, 12);
 export const checkPassword = (password: string, hash: string) => bcrypt.compare(password, hash);
-export const signToken = (userId: number, authVersion = 0) => jwt.sign({ sub: String(userId), av: authVersion }, config.jwtSecret, { expiresIn: "8h" });
+export const signToken = (userId: number, authVersion = 0) => jwt.sign({ sub: String(userId), av: authVersion }, config.jwtSecret, { expiresIn: "30m" });
 
 /** Requires a valid token and, if roles are given, one of them. The user is re-read so role changes apply at once. */
 export function auth(...roles: Role[]) {
@@ -19,7 +19,7 @@ export function auth(...roles: Role[]) {
     let userId: number;
     let authVersion: number;
     try {
-      const claims = jwt.verify(token, config.jwtSecret, { algorithms: ["HS256"] }) as jwt.JwtPayload;
+      const claims = jwt.verify(token, config.jwtSecret, { algorithms: ["HS256"], maxAge: '30m' }) as jwt.JwtPayload;
       userId = Number(claims.sub);
       // Legacy tokens remain valid only until that account's first password change.
       authVersion = claims.av ?? 0;
