@@ -7,8 +7,8 @@
     "test": "test"
   },
   "scripts": {
-    "test": "node --test test/*.test.ts",
-    "test:coverage": "node --experimental-test-coverage --test --test-reporter=tap test/*.test.ts",
+    "test": "node test/run-tests.mjs",
+    "test:coverage": "node test/run-tests.mjs --coverage",
     "test:postgres": "node --test test/postgres.integration.ts",
     "test:capacity": "node test/capacity.ts",
     "start": "node src/index.ts",
