@@ -1,0 +1,70 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="rtl">
+<head><meta charset="utf-8"><style>
+body{font-family:Arial,sans-serif;direction:rtl;text-align:right;margin:40px}
+h1{color:#2563EB;border-bottom:3px solid #2563EB;padding-bottom:8px;font-size:22px}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
+th{background:#2563EB;color:#fff;padding:10px;text-align:right}
+td{border:1px solid #e5e7eb;padding:8px}
+tr:nth-child(even){background:#f9fafb}
+</style></head>
+<body>
+<h1>מכללת כנרת — פרויקט גמר שנתי | מסלול: הנדסת תוכנה – כללי</h1>
+<p style="color:#555;font-size:14px">סמסטר ב׳ תשפ״ו (מרץ–יולי 2026) ← ציון ביניים ← סמסטר א׳ תשפ״ז (אוקטובר 2026 – פברואר 2027) ← הגנה סופית</p>
+<table><thead><tr><th>שלב</th><th>תקופה</th><th>מטרה</th><th>תוצר</th><th>מסמכים</th></tr></thead>
+<tbody><tr>
+      <td style="padding:8px;font-weight:bold;color:#2563EB;text-align:right;vertical-align:top">1. בחירת נושא וייזום</td>
+      <td style="padding:8px;color:#555;text-align:right;vertical-align:top;white-space:nowrap">מרץ–אפריל 2026</td>
+      <td style="padding:8px;text-align:right;vertical-align:top">בחירת נושא הפרויקט, גיבוש הצוות וקבלת אישור ראשוני מהמחלקה.</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:12px">מסמך בחירת נושא חתום</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:11px;white-space:pre-line">• מסמך בחירת נושא (תוכנה_0_בחירת_נושא.docx): מה צריך למלא</td>
+    </tr><tr>
+      <td style="padding:8px;font-weight:bold;color:#2563EB;text-align:right;vertical-align:top">2. ייזום המערכת</td>
+      <td style="padding:8px;color:#555;text-align:right;vertical-align:top;white-space:nowrap">אפריל–מאי 2026</td>
+      <td style="padding:8px;text-align:right;vertical-align:top">מסמך ייזום מלא: הגדרת הבעיה, מטרות, משתמשים, סקר שוק, ארכיטקטורה ראשונית.</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:12px">דוח התקדמות 1 חתום</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:11px;white-space:pre-line">• דוח התקדמות 1 — ייזום (תוכנה_1_ייזום_המערכת.docx): מה צריך למלא</td>
+    </tr><tr>
+      <td style="padding:8px;font-weight:bold;color:#2563EB;text-align:right;vertical-align:top">3. אב-טיפוס Frontend</td>
+      <td style="padding:8px;color:#555;text-align:right;vertical-align:top;white-space:nowrap">מאי–יוני 2026</td>
+      <td style="padding:8px;text-align:right;vertical-align:top">פיתוח אב-טיפוס ויזואלי בשתי איטרציות, כולל Use Cases ותרשים מחלקות.</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:12px">דוח התקדמות 2 + קישור GitHub</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:11px;white-space:pre-line">• דוח התקדמות 2 — אב-טיפוס (תוכנה_2_אב_טיפוס_Frontend.docx): מה צריך למלא</td>
+    </tr><tr>
+      <td style="padding:8px;font-weight:bold;color:#2563EB;text-align:right;vertical-align:top">4. תוכנית עבודה Agile</td>
+      <td style="padding:8px;color:#555;text-align:right;vertical-align:top;white-space:nowrap">יוני–יולי 2026</td>
+      <td style="padding:8px;text-align:right;vertical-align:top">תוכנית עבודה מסודרת בגישת Agile: חלוקה לאיטרציות, Gantt, חלוקת תפקידים.</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:12px">דוח התקדמות 3 + טבלת Gantt</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:11px;white-space:pre-line">• דוח התקדמות 3 — תוכנית Agile (תוכנה_3_תוכנית_עבודה_Agile.docx): מה צריך למלא</td>
+    </tr><tr>
+      <td style="padding:8px;font-weight:bold;color:#2563EB;text-align:right;vertical-align:top">5. ציון ביניים – הגנה</td>
+      <td style="padding:8px;color:#555;text-align:right;vertical-align:top;white-space:nowrap">יולי 2026</td>
+      <td style="padding:8px;text-align:right;vertical-align:top">הגנה על עבודת סמסטר ב'. קבלת ציון ביניים.</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:12px">ציון ביניים + פרוטוקול הגנה</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:11px;white-space:pre-line">—</td>
+    </tr><tr>
+      <td style="padding:8px;font-weight:bold;color:#2563EB;text-align:right;vertical-align:top">6. פיתוח Backend</td>
+      <td style="padding:8px;color:#555;text-align:right;vertical-align:top;white-space:nowrap">אוקטובר–נובמבר 2026</td>
+      <td style="padding:8px;text-align:right;vertical-align:top">פיתוח Backend לפי תוכנית ה-Agile: API, DB, Unit Tests, UML, סרטון.</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:12px">דוח התקדמות 4 + קוד ב-GitHub + סרטון</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:11px;white-space:pre-line">• דוח התקדמות 4 — Backend (תוכנה_4_פיתוח_Backend.docx): מה צריך למלא</td>
+    </tr><tr>
+      <td style="padding:8px;font-weight:bold;color:#2563EB;text-align:right;vertical-align:top">7. אפיון, תכן ובדיקות</td>
+      <td style="padding:8px;color:#555;text-align:right;vertical-align:top;white-space:nowrap">נובמבר–דצמבר 2026</td>
+      <td style="padding:8px;text-align:right;vertical-align:top">מסמך אפיון ותכן מלא: דרישות, ארכיטקטורה סופית, בדיקות.</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:12px">מסמך Spec & Design — שני עותקים</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:11px;white-space:pre-line">• Spec & Design (5780-Project_Spec_Design_Template.docx): מה צריך לכלול</td>
+    </tr><tr>
+      <td style="padding:8px;font-weight:bold;color:#2563EB;text-align:right;vertical-align:top">8. דוח סיכום סופי</td>
+      <td style="padding:8px;color:#555;text-align:right;vertical-align:top;white-space:nowrap">ינואר 2027</td>
+      <td style="padding:8px;text-align:right;vertical-align:top">דוח מסכם את כל שלבי הפרויקט.</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:12px">Final Report — שני עותקים מודפסים</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:11px;white-space:pre-line">• Final Report (5780-Project_Final_Report_Template.docx): מה צריך לכלול</td>
+    </tr><tr>
+      <td style="padding:8px;font-weight:bold;color:#2563EB;text-align:right;vertical-align:top">9. הצגה סופית (הגנה)</td>
+      <td style="padding:8px;color:#555;text-align:right;vertical-align:top;white-space:nowrap">פברואר 2027</td>
+      <td style="padding:8px;text-align:right;vertical-align:top">הצגת הפרויקט בפני ועדת שופטים + בוחן חיצוני.</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:12px">ציון סופי + כל חומרי הפרויקט</td>
+      <td style="padding:8px;text-align:right;vertical-align:top;font-size:11px;white-space:pre-line">—</td>
+    </tr></tbody></table>
+<p style="margin-top:32px;color:#999;font-size:11px">ד"ר מייקל מיי | mjmay@kinneret.ac.il | יעל יואלי | Yaely@kinneret.ac.il</p>
+</body></html>

@@ -1,0 +1,370 @@
+diff --git a/.github/workflows/backend-ci.yml b/.github/workflows/backend-ci.yml
+index 65b5a7b..2d81b8b 100644
+--- a/.github/workflows/backend-ci.yml
++++ b/.github/workflows/backend-ci.yml
+@@ -4,6 +4,8 @@ on:
+   workflow_dispatch:
+   push:
+     branches: [codex/graduation-release]
++permissions:
++  contents: read
+ jobs:
+   verify:
+     runs-on: ubuntu-latest
+@@ -15,7 +17,13 @@ jobs:
+           cache: npm
+       - run: npm ci
+       - run: npm run typecheck
+-      - run: npm test
++      - run: npm run test:coverage > backend-tests.tap
++      - uses: actions/upload-artifact@v4
++        if: always()
++        with:
++          name: backend-tests-and-coverage
++          path: backend-tests.tap
++      - run: npm audit --audit-level=high
+   frontend:
+     runs-on: ubuntu-latest
+     defaults:
+@@ -30,3 +38,35 @@ jobs:
+           cache-dependency-path: web/package-lock.json
+       - run: npm ci
+       - run: npm run build
++      - run: npm audit --audit-level=high
++  postgres:
++    runs-on: ubuntu-latest
++    services:
++      postgres:
++        image: postgres:17
++        env:
++          POSTGRES_USER: quality_test
++          POSTGRES_PASSWORD: disposable_ci_only
++          POSTGRES_DB: quality_test
++        ports:
++          - 5432:5432
++        options: >-
++          --health-cmd "pg_isready -U quality_test"
++          --health-interval 5s
++          --health-timeout 5s
++          --health-retries 10
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with:
++          node-version: '24'
++          cache: npm
++      - run: npm ci
++      - run: npm run test:postgres > postgres-tests.tap
++        env:
++          TEST_POSTGRES_URL: postgresql://quality_test:disposable_ci_only@localhost:5432/quality_test
++      - uses: actions/upload-artifact@v4
++        if: always()
++        with:
++          name: postgres-integration-results
++          path: postgres-tests.tap
+diff --git a/package.json b/package.json
+index dbb1724..1728f52 100644
+--- a/package.json
++++ b/package.json
+@@ -7,7 +7,9 @@
+     "test": "test"
+   },
+   "scripts": {
+-    "test": "node --test test/*.test.ts",
++    "test": "node test/run-tests.mjs",
++    "test:coverage": "node test/run-tests.mjs --coverage",
++    "test:postgres": "node --test test/postgres.integration.ts",
+     "test:capacity": "node test/capacity.ts",
+     "start": "node src/index.ts",
+     "templates:restore": "node src/restoreTemplates.ts",
+diff --git a/src/config.ts b/src/config.ts
+index 96ba927..5753d16 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -1,7 +1,8 @@
+ import { randomBytes } from "node:crypto";
+ import { existsSync } from "node:fs";
+ 
+-if (existsSync(".env")) process.loadEnvFile(".env");
++// Tests must not inherit local provider credentials or deployment feature flags.
++if (process.env.NODE_ENV !== "test" && existsSync(".env")) process.loadEnvFile(".env");
+ const env = process.env;
+ const production = env.NODE_ENV === "production";
+ const aiProvider = env.AI_PROVIDER === "gemini" || (!env.AI_PROVIDER && Boolean(env.GEMINI_API_KEY)) ? "gemini" : "openai";
+diff --git a/src/db.ts b/src/db.ts
+index 6bf32d2..6a9bd53 100644
+--- a/src/db.ts
++++ b/src/db.ts
+@@ -3,6 +3,7 @@ import { config } from "./config.ts";
+ 
+ export interface Db {
+   query<T = any>(sql: string, params?: unknown[]): Promise<T[]>;
++  transaction<T>(work: (query: Db["query"]) => Promise<T>): Promise<T>;
+   close(): Promise<void>;
+ }
+ 
+@@ -19,6 +20,18 @@ export async function initDb(dataDir: string | undefined = config.dataDir): Prom
+     await pool.query(schema);
+     db = {
+       query: async (sql, params) => (await pool.query(sql, params as any[])).rows,
++      transaction: async (work) => {
++        const client = await pool.connect();
++        try {
++          await client.query("BEGIN");
++          const result = await work(async (sql, params) => (await client.query(sql, params as any[])).rows);
++          await client.query("COMMIT");
++          return result;
++        } catch (error) {
++          await client.query("ROLLBACK");
++          throw error;
++        } finally { client.release(); }
++      },
+       close: () => pool.end(),
+     };
+   } else {
+@@ -27,6 +40,8 @@ export async function initDb(dataDir: string | undefined = config.dataDir): Prom
+     await lite.exec(schema);
+     db = {
+       query: async (sql, params) => (await lite.query(sql, params as any[])).rows as any,
++      transaction: (work) => lite.transaction(async (tx) =>
++        work(async (sql, params) => (await tx.query(sql, params as any[])).rows as any)),
+       close: () => lite.close(),
+     };
+   }
+@@ -34,5 +49,6 @@ export async function initDb(dataDir: string | undefined = config.dataDir): Prom
+ }
+ 
+ export const query = <T = any>(sql: string, params?: unknown[]) => db.query<T>(sql, params);
++export const transaction = <T>(work: (query: Db["query"]) => Promise<T>) => db.transaction(work);
+ export const one = async <T = any>(sql: string, params?: unknown[]): Promise<T | undefined> =>
+   (await db.query<T>(sql, params))[0];
+diff --git a/src/routes/auth.ts b/src/routes/auth.ts
+index 520d442..81de41c 100644
+--- a/src/routes/auth.ts
++++ b/src/routes/auth.ts
+@@ -6,7 +6,8 @@ import { one, query } from "../db.ts";
+ import { HttpError, idParam, parse } from "../http.ts";
+ 
+ const router = Router();
+-const password = z.string().min(10, "at least 10 characters").max(72);
++const password = z.string().min(10, "at least 10 characters").max(72)
++  .refine((value) => Buffer.byteLength(value, "utf8") <= 72, "at most 72 UTF-8 bytes");
+ const email = z.email().max(200).transform((v) => v.toLowerCase());
+ const role = z.enum(["admin", "hr", "employee"]);
+ 
+diff --git a/src/routes/campaigns.ts b/src/routes/campaigns.ts
+index 585bb67..84de61f 100644
+--- a/src/routes/campaigns.ts
++++ b/src/routes/campaigns.ts
+@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
+ import { Router } from "express";
+ import { z } from "zod";
+ import { auth } from "../auth.ts";
+-import { one, query } from "../db.ts";
++import { one, query, transaction, type Db } from "../db.ts";
+ import { deliver, launch } from "../delivery.ts";
+ import { HttpError, idParam, parse } from "../http.ts";
+ import { emailEnabled, recipientAllowed } from "../mailer.ts";
+@@ -52,12 +52,12 @@ async function validate(body: z.infer<typeof campaign>) {
+ }
+ 
+ /** Each employee gets the scenario in their own language when that translation exists. */
+-async function setRecipients(campaignId: number, { template, employees }: Awaited<ReturnType<typeof validate>>) {
+-  const variants = await query("SELECT id, language FROM templates WHERE scenario = $1", [template.scenario]);
+-  await query("DELETE FROM recipients WHERE campaign_id = $1", [campaignId]);
++async function setRecipients(campaignId: number, { template, employees }: Awaited<ReturnType<typeof validate>>, run: Db["query"]) {
++  const variants = await run("SELECT id, language FROM templates WHERE scenario = $1", [template.scenario]);
++  await run("DELETE FROM recipients WHERE campaign_id = $1", [campaignId]);
+   for (const employee of employees) {
+     const variant = variants.find((v) => v.language === employee.language);
+-    await query("INSERT INTO recipients (campaign_id, employee_id, template_id, token) VALUES ($1,$2,$3,$4)", [
++    await run("INSERT INTO recipients (campaign_id, employee_id, template_id, token) VALUES ($1,$2,$3,$4)", [
+       campaignId, employee.id, variant?.id ?? template.id, randomBytes(24).toString("base64url"),
+     ]);
+   }
+@@ -84,25 +84,31 @@ router.get("/campaigns/:id", auth("admin", "hr"), async (req, res) => {
+ router.post("/campaigns", auth("admin"), async (req, res) => {
+   const body = parse(campaign, req.body);
+   const checked = await validate(body);
+-  const { id } = (await one(
+-    "INSERT INTO campaigns (name, description, template_id, delivery, scheduled_at, status) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
+-    [body.name, body.description, body.template_id, body.delivery, ...schedule(body)],
+-  ))!;
+-  await setRecipients(id, checked);
++  const id = await transaction(async (run) => {
++    const [{ id }] = await run(
++      "INSERT INTO campaigns (name, description, template_id, delivery, scheduled_at, status) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
++      [body.name, body.description, body.template_id, body.delivery, ...schedule(body)],
++    );
++    await setRecipients(id, checked, run);
++    return id;
++  });
+   res.status(201).json(await findCampaign(id));
+ });
+ 
+ router.put("/campaigns/:id", auth("admin"), async (req, res) => {
+   const id = idParam(req);
+   const body = parse(campaign, req.body);
+-  const current = await findCampaign(id);
+-  if (!["draft", "scheduled"].includes(current.status)) throw new HttpError(409, "Only campaigns that have not started can be edited");
+   const checked = await validate(body);
+-  await query(
+-    "UPDATE campaigns SET name=$2, description=$3, template_id=$4, delivery=$5, scheduled_at=$6, status=$7 WHERE id=$1",
+-    [id, body.name, body.description, body.template_id, body.delivery, ...schedule(body)],
+-  );
+-  await setRecipients(id, checked);
++  await transaction(async (run) => {
++    const [current] = await run("SELECT status FROM campaigns WHERE id=$1 FOR UPDATE", [id]);
++    if (!current) throw new HttpError(404, "Campaign not found");
++    if (!["draft", "scheduled"].includes(current.status)) throw new HttpError(409, "Only campaigns that have not started can be edited");
++    await run(
++      "UPDATE campaigns SET name=$2, description=$3, template_id=$4, delivery=$5, scheduled_at=$6, status=$7 WHERE id=$1",
++      [id, body.name, body.description, body.template_id, body.delivery, ...schedule(body)],
++    );
++    await setRecipients(id, checked, run);
++  });
+   res.json(await findCampaign(id));
+ });
+ 
+diff --git a/src/routes/reports.ts b/src/routes/reports.ts
+index 36aa367..671172f 100644
+--- a/src/routes/reports.ts
++++ b/src/routes/reports.ts
+@@ -13,6 +13,8 @@ const filters = z.object({
+   employee: z.coerce.number().int().positive().optional(),
+   from: z.iso.date().optional(),
+   to: z.iso.date().optional(),
++}).refine((value) => !value.from || !value.to || value.from <= value.to, {
++  message: "The start date must not be after the end date", path: ["to"],
+ });
+ 
+ function scope(req: Request) {
+@@ -37,8 +39,8 @@ const scored = <T extends { sent: number; clicked: number; submitted: number; re
+ 
+ /**
+  * For each employee with at least 3 sent campaigns in scope, compares their click rate in
+- * their earlier campaigns against their later ones. This is the system's actual evidence that
+- * training changes behaviour over time, not just a snapshot of who clicked once.
++ * their earlier campaigns against their later ones. This is observational evidence;
++ * it does not establish that training caused a change in behaviour.
+  */
+ function improvementTrend(rows: { employee_id: number; name: string; department: string; launched_at: string; clicked: boolean }[]) {
+   const byEmployee = new Map<number, { name: string; department: string; clicked: boolean }[]>();
+diff --git a/test/api.test.ts b/test/api.test.ts
+index b8f02ec..fbe5e69 100644
+--- a/test/api.test.ts
++++ b/test/api.test.ts
+@@ -94,6 +94,22 @@ test("wrong password is rejected", async () => {
+   assert.equal((await call("POST", "/auth/login", undefined, { email: "boss@company.demo", password: "nope" })).status, 401);
+ });
+ 
++test("report and CSV endpoints reject reversed date ranges", async () => {
++  for (const path of ["/reports", "/reports/export.csv"]) {
++    assert.equal((await call("GET", `${path}?from=2026-12-31&to=2026-01-01`, admin)).status, 400);
++    assert.equal((await call("GET", `${path}?from=2026-01-01&to=2026-01-01`, admin)).status, 200);
++  }
++});
++
++test("multibyte passwords exceeding bcrypt's byte limit are rejected before hashing", async () => {
++  const result = await call("POST", "/users", admin, {
++    name: "Synthetic", email: "unicode@example.test", password: "א".repeat(37), role: "hr",
++  });
++  assert.equal(result.status, 400);
++  assert.match(result.body.error, /72 UTF-8 bytes/);
++  assert.equal((await call("POST", "/auth/password", admin, { current: "test-password-1", next: "א".repeat(37) })).status, 400);
++});
++
+ test("campaign preview personalises the chosen employee without tracking an interaction", async () => {
+   const result = await call("POST", `/templates/${templateId}/preview`, admin, { employee_id: employeeIds[0] });
+   assert.equal(result.status, 200);
+diff --git a/test/postgres.integration.ts b/test/postgres.integration.ts
+new file mode 100644
+index 0000000..2ee5cce
+--- /dev/null
++++ b/test/postgres.integration.ts
+@@ -0,0 +1,31 @@
++// Dedicated CI-only PostgreSQL adapter regression; never uses DATABASE_URL from a local .env.
++import assert from "node:assert/strict";
++import { randomBytes } from "node:crypto";
++import { test } from "node:test";
++
++if (!process.env.TEST_POSTGRES_URL) throw new Error("Set TEST_POSTGRES_URL to a disposable PostgreSQL test service");
++process.env.NODE_ENV = "test";
++process.env.DATABASE_URL = process.env.TEST_POSTGRES_URL;
++const schema = `quality_${randomBytes(10).toString("hex")}`;
++process.env.DATABASE_SCHEMA = schema;
++const { initDb, query, transaction } = await import("../src/db.ts");
++
++test("PostgreSQL pool transaction rolls back all mutations and releases the client", async () => {
++  const db = await initDb();
++  try {
++    await query("CREATE TABLE transaction_probe (id INTEGER PRIMARY KEY, label TEXT NOT NULL)");
++    await query("INSERT INTO transaction_probe VALUES (1,'original')");
++    await assert.rejects(transaction(async (run) => {
++      await run("UPDATE transaction_probe SET label='changed' WHERE id=1");
++      await run("INSERT INTO transaction_probe VALUES (2,'temporary')");
++      await run("INSERT INTO transaction_probe VALUES (1,'constraint failure')");
++    }));
++    assert.deepEqual(await query("SELECT * FROM transaction_probe ORDER BY id"), [{id:1,label:"original"}]);
++    await transaction(async (run) => { await run("UPDATE transaction_probe SET label='committed' WHERE id=1"); });
++    assert.equal((await query("SELECT label FROM transaction_probe WHERE id=1"))[0].label,"committed");
++  } finally {
++    // schema is generated locally above from a fixed prefix and cryptographic hex, never user input.
++    await query(`DROP SCHEMA "${schema}" CASCADE`);
++    await db.close();
++  }
++});
+diff --git a/test/run-tests.mjs b/test/run-tests.mjs
+new file mode 100644
+index 0000000..612f613
+--- /dev/null
++++ b/test/run-tests.mjs
+@@ -0,0 +1,15 @@
++// Start every test process in an isolated environment, including files with static imports.
++import { readdirSync } from "node:fs";
++import { spawnSync } from "node:child_process";
++import { fileURLToPath } from "node:url";
++
++const serverRoot = fileURLToPath(new URL("../", import.meta.url));
++const testEnv = { ...process.env, NODE_ENV: "test", DATABASE_URL: "" };
++for (const key of Object.keys(testEnv)) {
++  if (/^(RESEND_|GEMINI_|OPENAI_|SMTP_|TWILIO_|ADMIN_|JWT_SECRET$|RENDER_API_KEY$)/.test(key)) delete testEnv[key];
++}
++const files = readdirSync(new URL("./", import.meta.url)).filter(name => name.endsWith(".test.ts")).map(name => `test/${name}`);
++const args = [...(process.argv.includes("--coverage") ? ["--experimental-test-coverage", "--test-reporter=tap"] : []), "--test", ...files];
++const result = spawnSync(process.execPath, args, { cwd: serverRoot, env: testEnv, stdio: "inherit" });
++if (result.error) { console.error("Cannot start isolated test runner"); process.exit(1); }
++process.exit(result.status ?? 1);
+diff --git a/test/transactions.test.ts b/test/transactions.test.ts
+new file mode 100644
+index 0000000..9f21305
+--- /dev/null
++++ b/test/transactions.test.ts
+@@ -0,0 +1,27 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++
++process.env.DATABASE_URL = "";
++process.env.NODE_ENV = "test";
++const { initDb, query, transaction } = await import("../src/db.ts");
++
++test("failed recipient replacement rolls back the campaign and preserves its original tokens", async () => {
++  const db = await initDb("memory://");
++  try {
++    const [employee] = await query("INSERT INTO employees(name,email) VALUES ('Synthetic','synthetic@example.test') RETURNING id");
++    const [template] = await query(`INSERT INTO templates(scenario,language,name,subject,sender_name,sender_email,body_html,landing_title)
++      VALUES ('atomic-test','en','Synthetic','Test','Training','training@example.test','{{link}}','Training') RETURNING id`);
++    const [campaign] = await query("INSERT INTO campaigns(name,template_id,delivery) VALUES ('Original',$1,'inbox') RETURNING id", [template.id]);
++    await query("INSERT INTO recipients(campaign_id,employee_id,template_id,token) VALUES ($1,$2,$3,'original-token')", [campaign.id,employee.id,template.id]);
++    await assert.rejects(transaction(async (run) => {
++      await run("UPDATE campaigns SET name='Changed' WHERE id=$1", [campaign.id]);
++      await run("DELETE FROM recipients WHERE campaign_id=$1", [campaign.id]);
++      await run("INSERT INTO recipients(campaign_id,employee_id,template_id,token) VALUES ($1,$2,$3,'replacement-token')", [campaign.id,employee.id,template.id]);
++      await run("INSERT INTO recipients(campaign_id,employee_id,template_id,token) VALUES ($1,$2,$3,'duplicate-employee')", [campaign.id,employee.id,template.id]);
++    }));
++    assert.equal((await query("SELECT name FROM campaigns WHERE id=$1", [campaign.id]))[0].name, "Original");
++    assert.deepEqual((await query("SELECT token FROM recipients WHERE campaign_id=$1", [campaign.id])).map(r=>r.token), ["original-token"]);
++    await transaction(async (run) => { await run("UPDATE campaigns SET name='Committed' WHERE id=$1", [campaign.id]); });
++    assert.equal((await query("SELECT name FROM campaigns WHERE id=$1", [campaign.id]))[0].name, "Committed");
++  } finally { await db.close(); }
++});

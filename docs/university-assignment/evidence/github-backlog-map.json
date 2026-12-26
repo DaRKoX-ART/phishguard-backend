@@ -1,0 +1,254 @@
+{
+  "EP01": {
+    "number": 3,
+    "database_id": 7292039180,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/3",
+    "parent": "",
+    "state": "open"
+  },
+  "EP02": {
+    "number": 4,
+    "database_id": 7292039383,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/4",
+    "parent": "",
+    "state": "open"
+  },
+  "EP03": {
+    "number": 5,
+    "database_id": 7292039612,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/5",
+    "parent": "",
+    "state": "open"
+  },
+  "EP04": {
+    "number": 6,
+    "database_id": 7292039805,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/6",
+    "parent": "",
+    "state": "open"
+  },
+  "US01": {
+    "number": 7,
+    "database_id": 7292040016,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/7",
+    "parent": "EP01",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "US02": {
+    "number": 8,
+    "database_id": 7292040291,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/8",
+    "parent": "EP01",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "US03": {
+    "number": 9,
+    "database_id": 7292040554,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/9",
+    "parent": "EP02",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "US04": {
+    "number": 10,
+    "database_id": 7292040848,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/10",
+    "parent": "EP02",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "US05": {
+    "number": 11,
+    "database_id": 7292041107,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/11",
+    "parent": "EP03",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "US06": {
+    "number": 12,
+    "database_id": 7292041391,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/12",
+    "parent": "EP04",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "US07": {
+    "number": 13,
+    "database_id": 7292041668,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/13",
+    "parent": "EP04",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "US08": {
+    "number": 14,
+    "database_id": 7292041949,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/14",
+    "parent": "EP04",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "US09": {
+    "number": 15,
+    "database_id": 7292042260,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/15",
+    "parent": "EP04",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "US10": {
+    "number": 16,
+    "database_id": 7292042552,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/16",
+    "parent": "EP04",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T01": {
+    "number": 17,
+    "database_id": 7292042818,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/17",
+    "parent": "US01",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T02": {
+    "number": 18,
+    "database_id": 7292043110,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/18",
+    "parent": "US01",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T03": {
+    "number": 19,
+    "database_id": 7292043414,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/19",
+    "parent": "US02",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T04": {
+    "number": 20,
+    "database_id": 7292043659,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/20",
+    "parent": "US02",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T05": {
+    "number": 21,
+    "database_id": 7292043925,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/21",
+    "parent": "US03",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T06": {
+    "number": 22,
+    "database_id": 7292044200,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/22",
+    "parent": "US04",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T07": {
+    "number": 23,
+    "database_id": 7292044502,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/23",
+    "parent": "US05",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T08": {
+    "number": 24,
+    "database_id": 7292044753,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/24",
+    "parent": "US05",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T09": {
+    "number": 25,
+    "database_id": 7292044990,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/25",
+    "parent": "US06",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T10": {
+    "number": 26,
+    "database_id": 7292045271,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/26",
+    "parent": "US06",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T11": {
+    "number": 27,
+    "database_id": 7292045571,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/27",
+    "parent": "US07",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T12": {
+    "number": 28,
+    "database_id": 7292045846,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/28",
+    "parent": "US07",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T13": {
+    "number": 29,
+    "database_id": 7292046119,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/29",
+    "parent": "US08",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T14": {
+    "number": 30,
+    "database_id": 7292046364,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/30",
+    "parent": "US08",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T15": {
+    "number": 31,
+    "database_id": 7292046638,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/31",
+    "parent": "US09",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T16": {
+    "number": 32,
+    "database_id": 7292046932,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/32",
+    "parent": "US09",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T17": {
+    "number": 33,
+    "database_id": 7292047219,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/33",
+    "parent": "US10",
+    "state": "open",
+    "native_parent_verified": true
+  },
+  "T18": {
+    "number": 34,
+    "database_id": 7292047543,
+    "url": "https://github.com/DaRKoX-ART/phishguard-backend/issues/34",
+    "parent": "US10",
+    "state": "open",
+    "native_parent_verified": true
+  }
+}

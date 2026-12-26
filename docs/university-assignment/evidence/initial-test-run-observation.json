@@ -1,0 +1,9 @@
+{
+  "source": "Observed Codex tool output during this session; full first-run console text is not a retained file",
+  "tests": 51,
+  "passed": 47,
+  "failed": 4,
+  "cause": "Local .env SMS_ENABLED=false affected tests before test-environment isolation was corrected",
+  "failing_cases": ["SMS requires explicit per-employee consent, never bulk", "SMS verification requires an admin and stored per-employee consent", "Twilio trial blocks custom campaigns and sends only the provider verification template", "live SMS preserves the actual personal content and sanitises provider errors"],
+  "subsequent_result": "52/52 passed after fixes and additional regression coverage; see backend-tests.tap"
+}

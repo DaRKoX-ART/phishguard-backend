@@ -1,0 +1,17 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><style>body{font-family:"Segoe UI",Arial,sans-serif;background:#edf2f7;color:#172b43;margin:0}main{max-width:1050px;margin:32px auto;background:white;padding:64px;line-height:1.85;box-shadow:0 16px 60px #18324914;border-radius:18px}h1{background:linear-gradient(125deg,#10253d,#234662);color:white;padding:48px 38px;border-radius:12px;font-size:34px;line-height:1.5;margin:0 0 34px}h2{color:#17374f;border-right:5px solid #148a94;padding-right:16px;margin-top:45px;font-size:25px}h3{color:#205773;margin-top:27px;font-size:20px}table{border-collapse:collapse;width:100%;font-size:14px;margin:24px 0;table-layout:fixed}td{border-bottom:1px solid #dce5ed;padding:13px 11px;vertical-align:top;overflow-wrap:anywhere}tr:nth-child(2n){background:#f0f5f9}tr:first-child{background:#16364f;color:white;font-weight:600}pre{overflow:auto;background:#f0f5f9;padding:20px;border-radius:10px;font-size:13px}a{color:#127d89}img{max-width:100%}p{margin:14px 0}@media print{main{padding:0;margin:0;box-shadow:none}body{background:white}h1{background:#10253d;-webkit-print-color-adjust:exact}h2,h3{break-after:avoid}tr{break-inside:avoid}}</style><main><h1>רשימת סקירה אנושית נפרדת</h1>
+<p>טיוטת AI שהכין OpenAI Codex לביקורת הסטודנטים. המלצות, אומדנים וחלוקת תפקידים אינם החלטות צוות מאושרות. תאריך הכנה: 26.12.2026.</p>
+<p>לפי PDF המשימה, עמוד 1, קוד AI חייב לעבור Code Review אנושי ובדיקות. מעבר בדיקות אוטומטיות אינו ממלא את חובת הסקירה. הסטודנטים יבצעו ויחתמו בפועל.</p>
+<p>סוקר/ת ______; מחבר השינוי ______; תאריך ______; commit/diff ______.</p>
+<p>- [ ] קראתי את diff ב-db.ts ואת מימוש transaction בשני adapters.</p>
+<p>- [ ] אימתתי שכל השאילתות בעסקת קמפיין משתמשות באותו executor ולא ב-pool כללי.</p>
+<p>- [ ] הבנתי FOR UPDATE ומה הוא מגן מול הפעלה מקבילה, ומה אינו מגן מול ספק חיצוני.</p>
+<p>- [ ] הרצתי rollback/commit ובדקתי שמירה על טוקנים ושם מקוריים אחרי כשל.</p>
+<p>- [ ] בדקתי שהכלל של 72 בתים חל על יצירה ושינוי סיסמה ואינו משנה hash קיים.</p>
+<p>- [ ] בדקתי שלא נטענים credentials מקומיים במצב test ושאין HTTP אמיתי לספק בבדיקות.</p>
+<p>- [ ] בדקתי תאריכים הפוכים/שווים ו-400 בשני endpoints.</p>
+<p>- [ ] עברתי על הרשאות Admin/HR/Employee ועל פרטיות טופס התרגול ברשת וב-DB.</p>
+<p>- [ ] קראתי את מגבלות pg.Pool, session revocation, template mutation ותור.</p>
+<p>- [ ] בדקתי שאין secrets, מידע משתתפים או נתוני לקוחות ב-Git ובחבילת ההגשה.</p>
+<p>- [ ] בדקתי תוצאות CI לגרסה הנסקרת ו-frontend build.</p>
+<p>- [ ] אני מסמן/ת החלטה אמיתית: approve / request changes / reject, עם נימוק וקישור.</p>
+<p>ממצאים אנושיים ______; שינויים שנדרשו ______; החלטה ______; חתימה ______.</p></main></html>
