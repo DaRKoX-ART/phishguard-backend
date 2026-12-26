@@ -13,6 +13,8 @@ const filters = z.object({
   employee: z.coerce.number().int().positive().optional(),
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
+}).refine((value) => !value.from || !value.to || value.from <= value.to, {
+  message: "The start date must not be after the end date", path: ["to"],
 });
 
 function scope(req: Request) {
@@ -37,8 +39,8 @@ const scored = <T extends { sent: number; clicked: number; submitted: number; re
 
 /**
  * For each employee with at least 3 sent campaigns in scope, compares their click rate in
- * their earlier campaigns against their later ones. This is the system's actual evidence that
- * training changes behaviour over time, not just a snapshot of who clicked once.
+ * their earlier campaigns against their later ones. This is observational evidence;
+ * it does not establish that training caused a change in behaviour.
  */
 function improvementTrend(rows: { employee_id: number; name: string; department: string; launched_at: string; clicked: boolean }[]) {
   const byEmployee = new Map<number, { name: string; department: string; clicked: boolean }[]>();

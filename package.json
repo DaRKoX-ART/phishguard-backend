@@ -8,6 +8,8 @@
   },
   "scripts": {
     "test": "node --test test/*.test.ts",
+    "test:coverage": "node --experimental-test-coverage --test --test-reporter=tap test/*.test.ts",
+    "test:postgres": "node --test test/postgres.integration.ts",
     "test:capacity": "node test/capacity.ts",
     "start": "node src/index.ts",
     "templates:restore": "node src/restoreTemplates.ts",

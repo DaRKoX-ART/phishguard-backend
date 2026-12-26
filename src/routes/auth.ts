@@ -6,7 +6,8 @@ import { one, query } from "../db.ts";
 import { HttpError, idParam, parse } from "../http.ts";
 
 const router = Router();
-const password = z.string().min(10, "at least 10 characters").max(72);
+const password = z.string().min(10, "at least 10 characters").max(72)
+  .refine((value) => Buffer.byteLength(value, "utf8") <= 72, "at most 72 UTF-8 bytes");
 const email = z.email().max(200).transform((v) => v.toLowerCase());
 const role = z.enum(["admin", "hr", "employee"]);
 

@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 
-if (existsSync(".env")) process.loadEnvFile(".env");
+// Tests must not inherit local provider credentials or deployment feature flags.
+if (process.env.NODE_ENV !== "test" && existsSync(".env")) process.loadEnvFile(".env");
 const env = process.env;
 const production = env.NODE_ENV === "production";
 const aiProvider = env.AI_PROVIDER === "gemini" || (!env.AI_PROVIDER && Boolean(env.GEMINI_API_KEY)) ? "gemini" : "openai";

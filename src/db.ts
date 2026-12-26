@@ -3,6 +3,7 @@ import { config } from "./config.ts";
 
 export interface Db {
   query<T = any>(sql: string, params?: unknown[]): Promise<T[]>;
+  transaction<T>(work: (query: Db["query"]) => Promise<T>): Promise<T>;
   close(): Promise<void>;
 }
 
@@ -19,6 +20,18 @@ export async function initDb(dataDir: string | undefined = config.dataDir): Prom
     await pool.query(schema);
     db = {
       query: async (sql, params) => (await pool.query(sql, params as any[])).rows,
+      transaction: async (work) => {
+        const client = await pool.connect();
+        try {
+          await client.query("BEGIN");
+          const result = await work(async (sql, params) => (await client.query(sql, params as any[])).rows);
+          await client.query("COMMIT");
+          return result;
+        } catch (error) {
+          await client.query("ROLLBACK");
+          throw error;
+        } finally { client.release(); }
+      },
       close: () => pool.end(),
     };
   } else {
@@ -27,6 +40,8 @@ export async function initDb(dataDir: string | undefined = config.dataDir): Prom
     await lite.exec(schema);
     db = {
       query: async (sql, params) => (await lite.query(sql, params as any[])).rows as any,
+      transaction: (work) => lite.transaction(async (tx) =>
+        work(async (sql, params) => (await tx.query(sql, params as any[])).rows as any)),
       close: () => lite.close(),
     };
   }
@@ -34,5 +49,6 @@ export async function initDb(dataDir: string | undefined = config.dataDir): Prom
 }
 
 export const query = <T = any>(sql: string, params?: unknown[]) => db.query<T>(sql, params);
+export const transaction = <T>(work: (query: Db["query"]) => Promise<T>) => db.transaction(work);
 export const one = async <T = any>(sql: string, params?: unknown[]): Promise<T | undefined> =>
   (await db.query<T>(sql, params))[0];

@@ -94,6 +94,22 @@ test("wrong password is rejected", async () => {
   assert.equal((await call("POST", "/auth/login", undefined, { email: "boss@company.demo", password: "nope" })).status, 401);
 });
 
+test("report and CSV endpoints reject reversed date ranges", async () => {
+  for (const path of ["/reports", "/reports/export.csv"]) {
+    assert.equal((await call("GET", `${path}?from=2026-12-31&to=2026-01-01`, admin)).status, 400);
+    assert.equal((await call("GET", `${path}?from=2026-01-01&to=2026-01-01`, admin)).status, 200);
+  }
+});
+
+test("multibyte passwords exceeding bcrypt's byte limit are rejected before hashing", async () => {
+  const result = await call("POST", "/users", admin, {
+    name: "Synthetic", email: "unicode@example.test", password: "א".repeat(37), role: "hr",
+  });
+  assert.equal(result.status, 400);
+  assert.match(result.body.error, /72 UTF-8 bytes/);
+  assert.equal((await call("POST", "/auth/password", admin, { current: "test-password-1", next: "א".repeat(37) })).status, 400);
+});
+
 test("campaign preview personalises the chosen employee without tracking an interaction", async () => {
   const result = await call("POST", `/templates/${templateId}/preview`, admin, { employee_id: employeeIds[0] });
   assert.equal(result.status, 200);
