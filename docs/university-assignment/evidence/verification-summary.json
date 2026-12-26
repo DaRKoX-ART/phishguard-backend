@@ -1,14 +1,14 @@
 {
   "date_utc": "2026-12-26T14:46:34.500878+00:00",
   "tests": {
-    "tests": 52,
-    "pass": 52,
+    "tests": 54,
+    "pass": 54,
     "fail": 0
   },
   "coverage_loaded_backend_modules": {
-    "lines": 91.35,
-    "branches": 80.03,
-    "functions": 82.59
+    "lines": 91.97,
+    "branches": 80.12,
+    "functions": 83.56
   },
   "dependencies": {
     "backend": {
@@ -39,5 +39,22 @@
     "jobs": "all passed",
     "regular_tests": 52,
     "separate_postgres_tests": 1
-  }
+  },
+  "current_review_fixes": [
+    "CR01",
+    "CR02",
+    "CR03",
+    "CR04",
+    "CR05",
+    "CR07",
+    "CR09"
+  ],
+  "remaining_findings": [
+    "CR06",
+    "CR08",
+    "CR10",
+    "CR11",
+    "CR12"
+  ],
+  "production_deployment": "not performed"
 }

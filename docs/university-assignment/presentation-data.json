@@ -64,10 +64,10 @@
   ],
   [
     "בדיקות ו-CI",
-    "52 בדיקות מקומיות עברו",
-    "52 הורצו, 52 עברו, 0 נכשלו\nכיסוי מודולי Backend טעונים: 91.35% שורות\nCI, PostgreSQL ובניית Frontend עברו",
-    "52 בדיקות רגילות עברו ובנפרד בדיקת PostgreSQL אחת עברה ב-CI. כיסוי הענפים 80.03% והפונקציות 82.59%; אין כיסוי Frontend. שלושת jobs עברו על commit 775de07; סקירת אדם עוד נדרשת.",
-    "evidence/backend-tests.tap; https://github.com/DaRKoX-ART/phishguard-backend/actions/runs/51963171319"
+    "54 בדיקות מקומיות עברו",
+    "54 הורצו, 54 עברו, 0 נכשלו\nכיסוי מודולי Backend טעונים: 91.97% שורות\nTypeScript ובניית Frontend עברו",
+    "ריצת CI ישנה של 52 בדיקות היא ראיה היסטורית בלבד. השינויים הנוכחיים נמצאים בענף סקירה ולא בייצור. סקירה אנושית עדיין נדרשת.",
+    "evidence/backend-tests.tap; code-review.md"
   ],
   [
     "Increment מקומי",

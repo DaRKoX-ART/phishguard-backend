@@ -79,7 +79,14 @@ router.post("/employees/:id/sms-consent", auth("admin"), async (req, res) => {
 });
 
 router.delete("/employees/:id", auth("admin"), async (req, res) => {
-  await query("DELETE FROM employees WHERE id = $1", [idParam(req)]);
+  try {
+    await query("DELETE FROM employees WHERE id = $1", [idParam(req)]);
+  } catch (error) {
+    if (["23503", "23001"].includes((error as { code?: string }).code ?? "")) {
+      throw new HttpError(409, "This employee is referenced by campaign history and cannot be deleted. Historical results have been preserved.");
+    }
+    throw error;
+  }
   res.status(204).end();
 });
 

@@ -117,6 +117,8 @@ def markdown_flow(text):
     flow=[];lines=text.splitlines();i=0;in_code=False;block=[]
     while i<len(lines):
         s=lines[i].strip()
+        if s.startswith('<!--'):
+            i+=1;continue
         if s.startswith('```'):
             if not in_code:in_code=True;block=[]
             else:
@@ -126,7 +128,7 @@ def markdown_flow(text):
                     d=architecture();renderSVG.drawToFile(d,str(CH/'architecture.svg'));flow.append(d)
                 elif 'erDiagram' in src:flow.append(complete_erd())
                 elif 'sequenceDiagram' in src:
-                    flow += [authentication_diagram(),RTL('הסיסמה נבדקת בעת login. בכל בקשה מוגנת מאומתים JWT ותפקיד נוכחי; שינוי סיסמה אינו מבטל JWT שכבר הונפק כיום.',11)]
+                    flow += [authentication_diagram(),RTL('הסיסמה נבדקת בעת login. בכל בקשה מוגנת מאומתים JWT, תפקיד ו-auth_version נוכחי. בענף הסקירה שינוי סיסמה מבטל טוקנים קודמים; המיגרציה טרם נפרסה בייצור.',11)]
                 elif 'flowchart TD' in src:
                     flow += [component_diagram()]
                 else:
@@ -172,7 +174,7 @@ def markdown_flow(text):
 
 source=(BASE/'final-report-he.md').read_text(encoding='utf8')
 pdf=OUT/'PhishGuard_University_Assignment_HE.pdf'
-report_body='## תוכן עניינים'+source.split('## תוכן עניינים',1)[1]
+report_body=source.split('\n',1)[1]
 body_flow=markdown_flow(report_body)
 if isinstance(body_flow[0],PageBreak):body_flow.pop(0)
 SimpleDocTemplate(str(pdf),title='PhishGuard - University Assignment',author='PhishGuard team / AI-assisted draft',pagesize=A4,rightMargin=50,leftMargin=50,topMargin=57,bottomMargin=58).build([Spacer(1,650),PageBreak()]+body_flow,onFirstPage=report_cover,onLaterPages=footer)
@@ -185,6 +187,7 @@ def md_html(text):
     out=[];in_code=False;in_table=False;mermaid=False;diagram_lines=[]
     for raw in text.splitlines():
         line=raw.strip()
+        if line.startswith('<!--'):continue
         if line.startswith('```'):
             if in_code:
                 if mermaid:

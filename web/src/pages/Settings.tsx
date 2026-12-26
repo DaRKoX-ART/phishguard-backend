@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api } from "../api";
+import { api, session } from "../api";
 import { LanguageSelect, useI18n } from "../i18n";
 import { useAuth } from "../auth";
 import { ErrorBox, Field, Page, useAction, useLoad } from "../ui";
@@ -33,7 +33,7 @@ export default function Settings() {
       <form className="card max-w-md space-y-3" onSubmit={(e) => {
         e.preventDefault();
         setSaved(false);
-        action.run(async () => { await api("/auth/password", "POST", form); setForm({ current: "", next: "" }); setSaved(true); });
+        action.run(async () => { await api("/auth/password", "POST", form); setForm({ current: "", next: "" }); setSaved(true); session.set(null); window.location.assign("/login?reason=password-changed"); });
       }}>
         <Field label={t("currentPassword")}><input className="input" type="password" required autoComplete="current-password" value={form.current} onChange={(e) => setForm({ ...form, current: e.target.value })} /></Field>
         <Field label={t("newPassword")}><input className="input" type="password" required minLength={10} autoComplete="new-password" value={form.next} onChange={(e) => setForm({ ...form, next: e.target.value })} /></Field>

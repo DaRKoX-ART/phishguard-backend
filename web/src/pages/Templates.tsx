@@ -111,7 +111,10 @@ export function TemplateEditor() {
   return (
     <Page
       title={isNew ? t("newTemplate") : form.name}
-      actions={!isNew && <button className="btn-danger" onClick={() => confirm(t("confirmDelete")) && run(async () => { await api(`/templates/${id}`, "DELETE"); navigate("/templates"); })}>{t("delete")}</button>}
+      actions={!isNew && <><button className="btn" onClick={() => {
+        setForm({ ...form, scenario: `${form.scenario.slice(0, 40)}-copy-${Date.now().toString(36)}`, name: `${form.name.slice(0, 113)} (copy)` });
+        navigate("/templates/new");
+      }}>{t("duplicateTemplate")}</button><button className="btn-danger" onClick={() => confirm(t("confirmDelete")) && run(async () => { await api(`/templates/${id}`, "DELETE"); navigate("/templates"); })}>{t("delete")}</button></>}
     >
       <form className="space-y-4" onSubmit={(e) => {
         e.preventDefault();

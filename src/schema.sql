@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS campaigns (
 CREATE TABLE IF NOT EXISTS recipients (
   id SERIAL PRIMARY KEY,
   campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
-  employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+  employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE RESTRICT,
   template_id INTEGER NOT NULL REFERENCES templates(id),
   token TEXT NOT NULL UNIQUE,
   error TEXT,
@@ -88,3 +88,11 @@ ALTER TABLE campaigns ADD CONSTRAINT campaigns_delivery_check CHECK (delivery IN
 
 -- Idempotent upgrade for the automatic awareness reminder (sent once to anyone who did not click).
 ALTER TABLE recipients ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMPTZ;
+
+-- Existing accounts start at version zero; a password change revokes their issued tokens.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_version INTEGER NOT NULL DEFAULT 0;
+
+-- Keep historical recipient evidence when an employee is still referenced by a campaign.
+ALTER TABLE recipients DROP CONSTRAINT IF EXISTS recipients_employee_id_fkey;
+ALTER TABLE recipients ADD CONSTRAINT recipients_employee_id_fkey
+  FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE RESTRICT;

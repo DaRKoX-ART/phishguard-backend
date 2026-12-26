@@ -18,9 +18,10 @@ if env.exists():
 
 docs=[(p,'docs/university-assignment/'+p.relative_to(BASE).as_posix()) for p in BASE.rglob('*') if p.is_file()]
 exports=[(p,'exports/'+p.name) for p in OUT.iterdir() if p.suffix in ['.pdf','.html']]
-tools=[(ROOT/'tools'/n,'tools/'+n) for n in ['build_university_assignment.py','export_university_report.py','analyze_university_survey.py','build_sprint_burndown.py','sync_university_backlog.py','package_university_assignment.py','build_submission.py','requirements-academic.txt']]
-code_names=['src/config.ts','src/db.ts','src/routes/auth.ts','src/routes/reports.ts','src/routes/campaigns.ts','test/api.test.ts','test/transactions.test.ts','test/postgres.integration.ts','test/run-tests.mjs','package.json']
+tools=[(ROOT/'tools'/n,'tools/'+n) for n in ['build_university_assignment.py','export_university_report.py','analyze_university_survey.py','build_sprint_burndown.py','sync_university_backlog.py','package_university_assignment.py','build_submission.py','requirements-academic.txt','refresh_review_delivery.py','build_student_workbook.py']]
+code_names=['src/config.ts','src/db.ts','src/auth.ts','src/schema.sql','src/routes/auth.ts','src/routes/employees.ts','src/routes/templates.ts','src/routes/reports.ts','src/routes/campaigns.ts','test/api.test.ts','test/transactions.test.ts','test/postgres.integration.ts','test/run-tests.mjs','package.json']
 code=[(SERVER/n,'review-code/server/'+n) for n in code_names]
+code += [(ROOT/'web'/n,'review-code/web/'+n) for n in ['src/i18n.tsx','src/main.tsx','src/pages/Settings.tsx','src/pages/Templates.tsx']]
 code += [(ROOT/'.github/workflows/backend-ci.yml','review-code/.github/workflows/backend-ci.yml')]
 
 def package(name,items):

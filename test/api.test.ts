@@ -279,4 +279,28 @@ test("templates can be edited, are cleaned, and are protected while in use", asy
   assert.equal((await call("PUT", `/templates/${created.body.id}`, admin, { ...created.body, body_html: "no link" })).status, 400);
   assert.equal((await call("DELETE", `/templates/${created.body.id}`, admin)).status, 204);
   assert.equal((await call("DELETE", `/templates/${templateId}`, admin)).status, 409);
+  assert.equal((await call("PUT", `/templates/${templateId}`, admin, { ...source, name: "Changed history" })).status, 409);
+  const duplicate = await call("POST", "/templates", admin, { ...source, scenario: "editable-copy" });
+  assert.equal(duplicate.status, 201);
+  assert.equal((await call("PUT", `/templates/${duplicate.body.id}`, admin, { ...duplicate.body, name: "Editable copy" })).status, 200);
+});
+
+test("password changes revoke every old session while leaving other users signed in", async () => {
+  const email = "session-test@company.demo";
+  await call("POST", "/users", admin, { name: "Session test", email, password: "old-password-123", role: "hr" });
+  const first = await login(email, "old-password-123");
+  const second = await login(email, "old-password-123");
+  assert.equal((await call("POST", "/auth/password", first, { current: "old-password-123", next: "new-password-456" })).status, 204);
+  for (const token of [first, second]) assert.equal((await call("GET", "/auth/me", token)).status, 401);
+  assert.equal((await call("POST", "/auth/login", undefined, { email, password: "old-password-123" })).status, 401);
+  const fresh = await login(email, "new-password-456");
+  assert.equal((await call("GET", "/auth/me", fresh)).status, 200);
+  assert.equal((await call("GET", "/auth/me", admin)).status, 200);
+});
+
+test("employee deletion preserves referenced campaign history", async () => {
+  assert.equal((await call("DELETE", `/employees/${employeeIds[0]}`, admin)).status, 409);
+  assert.ok((await call("GET", "/employees", admin)).body.some((e: any) => e.id === employeeIds[0]));
+  const unused = (await call("POST", "/employees", admin, { name: "Unused", email: "unused@company.demo" })).body;
+  assert.equal((await call("DELETE", `/employees/${unused.id}`, admin)).status, 204);
 });

@@ -112,6 +112,7 @@ function Login() {
           </div>
           <h2 className="hidden text-lg font-semibold lg:block">{t("signIn")}</h2>
           <ErrorBox error={error} />
+          {new URLSearchParams(location.search).get("reason") === "password-changed" && <p role="status" className="text-sm text-gold">{t("passwordChangedLogin")}</p>}
           <Field label={t("email")}><input className="input" type="email" autoComplete="username" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
           <Field label={t("password")}><input className="input" type="password" autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></Field>
           <button className="btn-primary w-full" disabled={busy}>{t("signIn")}</button>

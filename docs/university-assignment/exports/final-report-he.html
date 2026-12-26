@@ -1,4 +1,9 @@
 <!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><title>PhishGuard - המשימה המרכזת</title><style>body{font-family:"Segoe UI",Arial,sans-serif;background:#edf2f7;color:#172b43;margin:0}main{max-width:1050px;margin:32px auto;background:white;padding:64px;line-height:1.85;box-shadow:0 16px 60px #18324914;border-radius:18px}h1{background:linear-gradient(125deg,#10253d,#234662);color:white;padding:48px 38px;border-radius:12px;font-size:34px;line-height:1.5;margin:0 0 34px}h2{color:#17374f;border-right:5px solid #148a94;padding-right:16px;margin-top:45px;font-size:25px}h3{color:#205773;margin-top:27px;font-size:20px}table{border-collapse:collapse;width:100%;font-size:14px;margin:24px 0;table-layout:fixed}td{border-bottom:1px solid #dce5ed;padding:13px 11px;vertical-align:top;overflow-wrap:anywhere}tr:nth-child(2n){background:#f0f5f9}tr:first-child{background:#16364f;color:white;font-weight:600}pre{overflow:auto;background:#f0f5f9;padding:20px;border-radius:10px;font-size:13px}a{color:#127d89}img{max-width:100%}p{margin:14px 0}@media print{main{padding:0;margin:0;box-shadow:none}body{background:white}h1{background:#10253d;-webkit-print-color-adjust:exact}h2,h3{break-after:avoid}tr{break-inside:avoid}}</style><main><h1>המשימה המרכזת - בניית תוכנית פיתוח ואיכות אג&#x27;ילית לפרויקט Phish-Guard</h1>
+<h2>עדכון גרסת הסקירה הנוכחית</h2>
+<p>עדכון זה גובר על המספרים ההיסטוריים בפרקים ובקישורי CI קודמים. בריצה המקומית הנוכחית: 54/54 בדיקות עברו, ללא כישלונות. כיסוי מודולי Backend טעונים: 91.97% שורות, 80.12% ענפים, 83.56% פונקציות. Typecheck ובניית Frontend עברו. ראיות: evidence/backend-tests.tap, backend-typecheck-current.txt, frontend-build-current.txt.</p>
+<p>תוקנו בענף הסקירה CR05 (ביטול sessions בשינוי סיסמה), CR07 (הגנת תבנית בשימוש ושכפול לעריכה), CR09 (מניעת מחיקת עובד המשנה היסטוריית קמפיין). יחד עם CR01-CR04 יש שבעה ממצאים שטופלו. נוספו מיגרציות DB; לא הופעלו בייצור.</p>
+<p>חמישה ממצאים נותרו פתוחים: CR06 תור משלוח עמיד ומניעת כפילות לאחר crash; CR08 מזהה ספק ו-webhook מסירה חתום; CR10 החלטת session/CSP ובדיקת דפדפן; CR11 מבחן תחרות PostgreSQL ייעודי; CR12 מדידת דוחות בנפח גדול. אין טענה שהמערכת מוכנה לכל חברה או שכל חוב טכני נפתר.</p>
+<p>הטופס student-team-workbook-he.html מאפשר רישום פגישה אמיתית, אומדנים עצמאיים, דיון והחלטות והורדת JSON מקומי. אין תשובות, קולות או אישורים ממולאים. הסקר, בדיקות המשתמשים, סקירת אדם, תובנה מהכיתה ואישור החלטות עדיין דורשים השתתפות אמיתית. הוראות המעבר לייצור ב-review-release-checklist-he.md.</p>
 <p>טיוטת AI שהכין OpenAI Codex לביקורת הסטודנטים. המלצות, אומדנים וחלוקת תפקידים אינם החלטות צוות מאושרות. תאריך הכנה: 26.12.2026.</p>
 <p>מגישים לפי מסמך המקור: מוחמד דרויש ודיאנה חבוס. מנחה הפרויקט לפי המקור: רגא שאמא. פרטי קורס/מרצה סופיים לאישור הצוות. תאריך: 26.12.2026.</p>
 <h2>תוכן עניינים</h2>
@@ -637,8 +642,8 @@
 <p>מיקום: server/src/routes/auth.ts:29.</p>
 <p>בעיה: שינוי סיסמה אינו מבטל JWT שכבר הונפק עד 8 שעות.</p>
 <p>פתרון מומלץ: להוסיף session/token version ולעדכן אותו בשינוי סיסמה, או לתעד חלופה קצרה עם revoke.</p>
-<p>תיקון/מצב: פתוח; דורש מדיניות ומיגרציה.</p>
-<p>תוצאות: לא תוקן; אין טענה שביטול sessions נבדק.</p>
+<p>תיקון/מצב: תוקן בענף סקירה; לא נפרס.</p>
+<p>תוצאות: auth_version ב-DB וב-JWT; שינוי סיסמה מבטל את כל הטוקנים הישנים. שתי התחברויות ישנות נדחו, סיסמה ישנה נדחתה, התחברות חדשה ומשתמש אחר נשארו תקינים..</p>
 <h3>CR06 - גבוהה</h3>
 <p>מיקום: server/src/delivery.ts:7.</p>
 <p>בעיה: inFlight הוא בזיכרון בלבד; אין claim מתמשך או idempotency לכל משלוח. crash סביב קבלת ספק ו-DB עלול לאבד/לכפול.</p>
@@ -649,8 +654,8 @@
 <p>מיקום: server/src/routes/templates.ts:59.</p>
 <p>בעיה: עריכת תבנית המשויכת לקמפיין משנה תוכן עתידי/היסטורי דרך FK.</p>
 <p>פתרון מומלץ: snapshot immutable או copy-on-write; לבחור מדיניות מוצר.</p>
-<p>תיקון/מצב: פתוח; T17.</p>
-<p>תוצאות: מחיקה בשימוש מוגנת; עריכה בשימוש אינה מוגנת.</p>
+<p>תיקון/מצב: תוקן בענף סקירה; לא נפרס.</p>
+<p>תוצאות: עריכת תבנית משויכת נחסמת ב-409 בתוך עסקה עם נעילה. נוסף כפתור שכפול; יצירה ועריכה של עותק חדש נבדקו..</p>
 <h3>CR08 - בינונית</h3>
 <p>מיקום: server/src/mailer.ts:96.</p>
 <p>בעיה: אין persistence של מזהה הודעה או webhook מסירה/כשל; sent_at הוא קבלה בלבד.</p>
@@ -661,8 +666,8 @@
 <p>מיקום: server/src/schema.sql:68.</p>
 <p>בעיה: מחיקת עובד מסירה recipients ויכולה לשנות דוחות היסטוריים.</p>
 <p>פתרון מומלץ: להחליט soft delete או מדיניות מחיקה והצגת השפעה למנהל.</p>
-<p>תיקון/מצב: פתוח; החלטת Product.</p>
-<p>תוצאות: FK נבדק במודל; תרחיש מדיניות ארגונית לא יושם.</p>
+<p>תיקון/מצב: תוקן בענף סקירה; לא נפרס.</p>
+<p>תוצאות: FK עם RESTRICT מגן על recipients. מחיקה בשימוש מחזירה 409 והעובד נשמר; עובד ללא היסטוריה ניתן למחיקה..</p>
 <h3>CR10 - בינונית</h3>
 <p>מיקום: web/src/api.ts:5.</p>
 <p>בעיה: Bearer ב-sessionStorage חשוף לקוד same-origin במקרה XSS; אין HttpOnly session.</p>
@@ -805,7 +810,7 @@
 <p>החלטת הסטודנטים: מאושר / מאושר בשינוי / נדחה / טרם נדון.</p>
 <p>נימוק עצמאי ושינוי שבחרנו ______. מאשרים ______. תאריך ______.</p>
 <h2>D10 - המלצה</h2>
-<p>להחליט בנפרד session revocation ו-template snapshots.</p>
+<p>לסקור ולאשר session revocation וחסימת תבניות בשימוש.</p>
 <p>ראיות: CR05/CR07; T17.</p>
 <p>נימוק: נדרש שינוי מדיניות/מיגרציה ולא תיקון סמוי.</p>
 <p>חלופה: חסימת עריכה, copy-on-write, token_version או session store.</p>
@@ -907,11 +912,11 @@
 <tr><td>CR02: server/src/config.ts:5</td><td>בינונית: הבדיקות טענו .env מקומי, כולל דגל SMS ומפתחות ספק. בפועל גרמו לארבעה כשלים בריצה הראשונה.</td><td>תוקן מקומית ובענף סקירה; ריצה ראשונה 47/51; לאחר התיקונים 52/52, provider overrides נשמרו; גם static imports מבודדים</td><td>______</td></tr>
 <tr><td>CR03: server/src/routes/auth.ts:10</td><td>בינונית: max(72) ספר תווים ולא בתים; סיסמה רב-בתית יכולה לחרוג מגבול bcrypt.</td><td>תוקן מקומית; רגרסיה חדשה ל-37 אותיות עבריות: יצירה ושינוי מחזירים 400</td><td>______</td></tr>
 <tr><td>CR04: server/src/routes/reports.ts:16</td><td>נמוכה: טווח תאריך הפוך החזיר דוח ריק במקום שגיאת קלט.</td><td>תוקן מקומית; בדיקה חדשה: from&gt;to מחזיר 400; תאריך שווה מתקבל בדוח וב-CSV</td><td>______</td></tr>
-<tr><td>CR05: server/src/routes/auth.ts:29</td><td>גבוהה: שינוי סיסמה אינו מבטל JWT שכבר הונפק עד 8 שעות.</td><td>פתוח; דורש מדיניות ומיגרציה; לא תוקן; אין טענה שביטול sessions נבדק</td><td>______</td></tr>
+<tr><td>CR05: server/src/routes/auth.ts:29</td><td>גבוהה: שינוי סיסמה אינו מבטל JWT שכבר הונפק עד 8 שעות.</td><td>תוקן בענף סקירה; לא נפרס; auth_version ב-DB וב-JWT; שינוי סיסמה מבטל את כל הטוקנים הישנים. שתי התחברויות ישנות נדחו, סיסמה ישנה נדחתה, התחברות חדשה ומשתמש אחר נשארו תקינים.</td><td>______</td></tr>
 <tr><td>CR06: server/src/delivery.ts:7</td><td>גבוהה: inFlight הוא בזיכרון בלבד; אין claim מתמשך או idempotency לכל משלוח. crash סביב קבלת ספק ו-DB עלול לאבד/לכפול.</td><td>פתוח; T13/T14; בדיקות ספק מדומות קיימות; crash רב-instance לא מכוסה</td><td>______</td></tr>
-<tr><td>CR07: server/src/routes/templates.ts:59</td><td>בינונית: עריכת תבנית המשויכת לקמפיין משנה תוכן עתידי/היסטורי דרך FK.</td><td>פתוח; T17; מחיקה בשימוש מוגנת; עריכה בשימוש אינה מוגנת</td><td>______</td></tr>
+<tr><td>CR07: server/src/routes/templates.ts:59</td><td>בינונית: עריכת תבנית המשויכת לקמפיין משנה תוכן עתידי/היסטורי דרך FK.</td><td>תוקן בענף סקירה; לא נפרס; עריכת תבנית משויכת נחסמת ב-409 בתוך עסקה עם נעילה. נוסף כפתור שכפול; יצירה ועריכה של עותק חדש נבדקו.</td><td>______</td></tr>
 <tr><td>CR08: server/src/mailer.ts:96</td><td>בינונית: אין persistence של מזהה הודעה או webhook מסירה/כשל; sent_at הוא קבלה בלבד.</td><td>פתוח; T14; בדיקות קבלת ספק בלבד; מסירה אמיתית אינה חלק מריצת הבדיקות</td><td>______</td></tr>
-<tr><td>CR09: server/src/schema.sql:68</td><td>בינונית: מחיקת עובד מסירה recipients ויכולה לשנות דוחות היסטוריים.</td><td>פתוח; החלטת Product; FK נבדק במודל; תרחיש מדיניות ארגונית לא יושם</td><td>______</td></tr>
+<tr><td>CR09: server/src/schema.sql:68</td><td>בינונית: מחיקת עובד מסירה recipients ויכולה לשנות דוחות היסטוריים.</td><td>תוקן בענף סקירה; לא נפרס; FK עם RESTRICT מגן על recipients. מחיקה בשימוש מחזירה 409 והעובד נשמר; עובד ללא היסטוריה ניתן למחיקה.</td><td>______</td></tr>
 <tr><td>CR10: web/src/api.ts:5</td><td>בינונית: Bearer ב-sessionStorage חשוף לקוד same-origin במקרה XSS; אין HttpOnly session.</td><td>מגבלת ארכיטקטורה; אין ניצול מוכח; sanitization ו-sandbox קיימים; בדיקת דפדפן אנושית נדרשת</td><td>______</td></tr>
 <tr><td>CR11: server/src/db.ts:18</td><td>בינונית: נוספה בדיקת pg.Pool ב-CI, אך אין עדיין מבחן תחרות מקבילי מלא ל-edit מול launch.</td><td>צומצם; בדיקות תחרות נותרו פתוחות; בדיקת PostgreSQL אמיתית עברה ב-CI מבודד ב-26.12.2026; אין נתוני ייצור</td><td>______</td></tr>
 <tr><td>CR12: server/src/routes/reports.ts:76</td><td>נמוכה: אגרגציות מקבילות ועומס נתונים אינם מוגבלים/מדופדפים לדוחות גדולים.</td><td>שיפור מדוד מוצע; אין benchmark ייצור; לא נטען שיש כרגע תקלה בביצועים</td><td>______</td></tr>

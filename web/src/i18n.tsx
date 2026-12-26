@@ -9,6 +9,8 @@ export const LANGS: { code: Lang; label: string }[] = [
 
 // key: [English, Arabic, Hebrew]
 const dict = {
+  duplicateTemplate: ["Duplicate as editable template", "إنشاء نسخة قابلة للتعديل", "שכפול לתבנית ניתנת לעריכה"],
+  passwordChangedLogin: ["Password changed. Sign in again; previous sessions have been revoked.", "تم تغيير كلمة المرور وإلغاء الجلسات السابقة. سجّل الدخول مجدداً.", "הסיסמה שונתה וההתחברויות הקודמות בוטלו. יש להיכנס מחדש."],
   dashboard: ["Dashboard", "لوحة التحكم", "לוח בקרה"],
   assistant: ["PhishGuard AI", "مساعد PhishGuard", "PhishGuard AI"],
   campaigns: ["Campaigns", "الحملات", "קמפיינים"],
