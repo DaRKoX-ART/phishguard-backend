@@ -6,7 +6,8 @@ import { one, query } from "../db.ts";
 import { HttpError, idParam, parse } from "../http.ts";
 
 const router = Router();
-const password = z.string().min(10, "at least 10 characters").max(72);
+const password = z.string().min(10, "at least 10 characters").max(72)
+  .refine((value) => Buffer.byteLength(value, "utf8") <= 72, "at most 72 UTF-8 bytes");
 const email = z.email().max(200).transform((v) => v.toLowerCase());
 const role = z.enum(["admin", "hr", "employee"]);
 
@@ -16,7 +17,7 @@ router.post("/auth/login", loginLimit, async (req, res) => {
   const body = parse(z.object({ email: z.string().max(200), password: z.string().max(200) }), req.body);
   const user = await one("SELECT * FROM users WHERE email = $1", [body.email.trim().toLowerCase()]);
   if (!user || !(await checkPassword(body.password, user.password_hash))) throw new HttpError(401, "Invalid email or password");
-  res.json({ token: signToken(user.id), user: { id: user.id, email: user.email, name: user.name, role: user.role } });
+  res.json({ token: signToken(user.id, user.auth_version), user: { id: user.id, email: user.email, name: user.name, role: user.role } });
 });
 
 router.get("/auth/me", auth(), (_req, res) => { res.json(res.locals.user); });
@@ -25,7 +26,7 @@ router.post("/auth/password", auth(), async (req, res) => {
   const body = parse(z.object({ current: z.string().max(200), next: password }), req.body);
   const user = await one("SELECT password_hash FROM users WHERE id = $1", [res.locals.user.id]);
   if (!(await checkPassword(body.current, user.password_hash))) throw new HttpError(400, "Current password is wrong");
-  await query("UPDATE users SET password_hash = $2 WHERE id = $1", [res.locals.user.id, await hashPassword(body.next)]);
+  await query("UPDATE users SET password_hash = $2, auth_version = auth_version + 1 WHERE id = $1", [res.locals.user.id, await hashPassword(body.next)]);
   res.status(204).end();
 });
 

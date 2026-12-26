@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [codex/graduation-release]
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -15,7 +17,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:coverage > backend-tests.tap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-tests-and-coverage
+          path: backend-tests.tap
+      - run: npm audit --audit-level=high
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -30,3 +38,49 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --reporter=json > browser-tests.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-security-tests
+          path: |
+            web/browser-tests.json
+            web/test-results/
+      - run: npm audit --audit-level=high
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: quality_test
+          POSTGRES_PASSWORD: disposable_ci_only
+          POSTGRES_DB: quality_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U quality_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:postgres > postgres-tests.tap
+        env:
+          TEST_POSTGRES_URL: postgresql://quality_test:disposable_ci_only@localhost:5432/quality_test
+      - run: node test/report-performance.ts > report-performance.json
+        env:
+          TEST_POSTGRES_URL: postgresql://quality_test:disposable_ci_only@localhost:5432/quality_test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postgres-integration-results
+          path: |
+            postgres-tests.tap
+            report-performance.json

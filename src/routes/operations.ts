@@ -3,7 +3,7 @@ import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { auth } from "../auth.ts";
 import { config } from "../config.ts";
-import { one } from "../db.ts";
+import { one, query } from "../db.ts";
 import { HttpError, parse } from "../http.ts";
 import { emailEnabled, recipientAllowed, sendMail, verifyMail } from "../mailer.ts";
 import { isPhone, sendSmsVerification, smsConfigured, smsEnabled } from "../sms.ts";
@@ -18,6 +18,7 @@ router.get("/operations/readiness", async (_req, res) => {
     { key: "public_website", ready: config.appUrl.startsWith("https://"), detail: config.appUrl },
     { key: "public_api", ready: config.apiUrl.startsWith("https://"), detail: config.apiUrl },
     { key: "mail_provider", ready: Boolean(config.mailProvider === "resend" ? config.resendKey : config.smtp), detail: config.mailProvider },
+    { key: "delivery_events", ready: Boolean(config.resendWebhookSecret), detail: "Signed Resend webhook secret; configuration does not prove an event has arrived" },
     ...(config.smsFeatureEnabled ? [
     { key: "sms_provider", ready: smsConfigured(), detail: `Twilio ${config.smsMode}; configuration only` },
     { key: "sms_campaigns", ready: smsEnabled(), detail: config.smsMode === "trial" ? "Trial permits Twilio templates only. Custom campaigns require an upgraded account and dedicated sender." : "Account, sender and recipient permissions must be verified" },
@@ -28,6 +29,11 @@ router.get("/operations/readiness", async (_req, res) => {
   ];
   res.json({ status: checks.every((c) => c.ready) ? "configured" : "needs_setup", checks,
     note: "Configuration checks do not prove email inbox delivery, continuous availability, or completed acceptance testing." });
+});
+router.get('/operations/mail-queue',async (_req,res)=>{
+  res.json({summary:await query('SELECT state,kind,count(*)::int AS count FROM mail_jobs GROUP BY state,kind'),
+    attention:await query("SELECT j.id,m.campaign_id,j.recipient_id,j.state,j.attempts,j.last_error,j.provider_message_id,j.provider_status FROM mail_jobs j JOIN mail_content m ON m.id=j.content_id WHERE j.state IN ('review','failed') ORDER BY j.id DESC LIMIT 100"),
+    note:'Review uncertain sends in the provider dashboard before any new campaign. No automatic resend after the safe retry window.'});
 });
 const limit = rateLimit({ windowMs: 60_000, limit: 5, keyGenerator: (_req, res) => String(res.locals.user.id), message: { error: "Please wait a minute before another email check." } });
 router.post("/mail/verify", limit, async (_req, res) => res.json(await verifyMail()));

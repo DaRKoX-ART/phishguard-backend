@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api } from "../api";
+import { api, session } from "../api";
 import { LanguageSelect, useI18n } from "../i18n";
 import { useAuth } from "../auth";
 import { ErrorBox, Field, Page, useAction, useLoad } from "../ui";
@@ -13,6 +13,7 @@ export default function Settings() {
   const [form, setForm] = useState({ current: "", next: "" });
   const [saved, setSaved] = useState(false);
   const readiness = useLoad<any>(user?.role === "admin" ? "/operations/readiness" : null);
+  const queue = useLoad<any>(user?.role === 'admin' ? '/operations/mail-queue' : null);
   const deliveryAction = useAction();
   const [recipient, setRecipient] = useState(user?.email ?? "");
   const [deliveryResult, setDeliveryResult] = useState("");
@@ -22,6 +23,7 @@ export default function Settings() {
     public_website: text("Website HTTPS", "رابط الموقع الآمن", "כתובת האתר המאובטחת"),
     public_api: text("API HTTPS", "رابط الخادم الآمن", "כתובת השרת המאובטחת"),
     mail_provider: text("Email provider", "مزوّد البريد", "ספק דוא״ל"),
+    delivery_events: text('Signed delivery events','إشعارات التسليم الموقّعة','אירועי מסירה חתומים'),
     recipient_domains: text("Allowed recipients", "المستلمون المسموحون", "נמענים מורשים"),
     sender: text("Sender address", "عنوان الإرسال", "כתובת השולח"),
     ai: text("AI configuration", "إعداد الذكاء الاصطناعي", "הגדרות AI"),
@@ -33,7 +35,7 @@ export default function Settings() {
       <form className="card max-w-md space-y-3" onSubmit={(e) => {
         e.preventDefault();
         setSaved(false);
-        action.run(async () => { await api("/auth/password", "POST", form); setForm({ current: "", next: "" }); setSaved(true); });
+        action.run(async () => { await api("/auth/password", "POST", form); setForm({ current: "", next: "" }); setSaved(true); session.set(null); window.location.assign("/login?reason=password-changed"); });
       }}>
         <Field label={t("currentPassword")}><input className="input" type="password" required autoComplete="current-password" value={form.current} onChange={(e) => setForm({ ...form, current: e.target.value })} /></Field>
         <Field label={t("newPassword")}><input className="input" type="password" required minLength={10} autoComplete="new-password" value={form.next} onChange={(e) => setForm({ ...form, next: e.target.value })} /></Field>
@@ -60,6 +62,13 @@ export default function Settings() {
           <div className="divide-y divide-line">{readiness.data?.checks.map((check: any) => <div key={check.key} className="flex items-start gap-3 py-3"><span className={check.ready ? "text-ok" : "text-gold"}>{check.ready ? "✓" : "◇"}</span><div className="min-w-0"><h3 className="text-sm">{labels[check.key]}</h3><p className="mt-1 break-words text-xs text-white/35" dir="auto">{check.detail}</p></div></div>)}</div>
         </section>
       </div>}
+      {user?.role === 'admin' && <section className="card mt-5 space-y-4">
+        <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">{text('Email delivery queue','طابور إرسال البريد','תור משלוח דוא״ל')}</h2><button className="btn" onClick={()=>queue.reload()}>{text('Refresh','تحديث','רענון')}</button></div>
+        <p className="text-sm text-white/60">{text('Provider acceptance and delivery are separate. Uncertain messages stop for review; inspect the provider before creating a replacement campaign.','قبول المزوّد والوصول حالتان مختلفتان. الرسائل غير المؤكدة تتوقف للمراجعة؛ افحص المزوّد قبل إنشاء حملة بديلة.','קבלת הספק ומסירה הן מצבים שונים. הודעות לא ודאיות נעצרות לבדיקה; יש לבדוק אצל הספק לפני יצירת קמפיין חלופי.')}</p>
+        <ErrorBox error={queue.error}/>
+        <div className="flex flex-wrap gap-3">{queue.data?.summary.map((row:any)=><div className="rounded-xl border border-line p-3" key={row.state+row.kind}><span className="text-xs text-white/50">{row.kind==='campaign'?t('campaigns'):text('Awareness reminders','تذكيرات التوعية','תזכורות הדרכה')}</span><div className="mt-1 text-sm">{t(`mailState_${row.state}` as any)}: <b>{row.count}</b></div></div>)}</div>
+        {!!queue.data?.attention.length && <div className="space-y-2">{queue.data.attention.map((row:any)=><div key={row.id} className="rounded-lg border border-gold/30 p-3 text-sm"><span>{text('Campaign','الحملة','קמפיין')} #{row.campaign_id} · {t(`mailState_${row.state}` as any)}</span><p className="mt-1 text-xs text-white/60">{row.last_error}</p></div>)}</div>}
+      </section>}
     </Page>
   );
 }

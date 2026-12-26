@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import DOMPurify from 'dompurify';
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { dirOf, LANGS, useI18n } from "../i18n";
@@ -52,13 +53,8 @@ function Editor({ value, onChange, dir }: { value: string; onChange: (html: stri
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Parsed in an inert document so event handlers in pasted source never run.
-    const doc = new DOMParser().parseFromString(value, "text/html");
-    doc.querySelectorAll("script,iframe,object,embed,style,link,meta").forEach((n) => n.remove());
-    doc.querySelectorAll("*").forEach((n) => [...n.attributes].forEach((a) => {
-      if (a.name.startsWith("on") || a.value.trim().toLowerCase().startsWith("javascript:")) n.removeAttribute(a.name);
-    }));
-    if (!source && ref.current && document.activeElement !== ref.current) ref.current.innerHTML = doc.body.innerHTML;
+    const safe = DOMPurify.sanitize(value,{USE_PROFILES:{html:true},FORBID_TAGS:['style','link','meta','form','input','button','textarea','select'],FORBID_ATTR:['srcset','srcdoc']});
+    if (!source && ref.current && document.activeElement !== ref.current) ref.current.innerHTML = safe;
   }, [value, source]);
 
   const changed = () => onChange(ref.current!.innerHTML.replace(/%7B%7Blink%7D%7D/gi, "{{link}}"));
@@ -111,7 +107,10 @@ export function TemplateEditor() {
   return (
     <Page
       title={isNew ? t("newTemplate") : form.name}
-      actions={!isNew && <button className="btn-danger" onClick={() => confirm(t("confirmDelete")) && run(async () => { await api(`/templates/${id}`, "DELETE"); navigate("/templates"); })}>{t("delete")}</button>}
+      actions={!isNew && <><button className="btn" onClick={() => {
+        setForm({ ...form, scenario: `${form.scenario.slice(0, 40)}-copy-${Date.now().toString(36)}`, name: `${form.name.slice(0, 113)} (copy)` });
+        navigate("/templates/new");
+      }}>{t("duplicateTemplate")}</button><button className="btn-danger" onClick={() => confirm(t("confirmDelete")) && run(async () => { await api(`/templates/${id}`, "DELETE"); navigate("/templates"); })}>{t("delete")}</button></>}
     >
       <form className="space-y-4" onSubmit={(e) => {
         e.preventDefault();

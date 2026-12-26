@@ -4,3 +4,8 @@ data/
 data-test/
 .env
 *.log
+web/test-results/
+web/playwright-report/
+web/browser-tests.json
+tools/__pycache__/
+output/

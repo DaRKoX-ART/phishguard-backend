@@ -3,6 +3,7 @@ import { one, query } from "./db.ts";
 import { sendMail } from "./mailer.ts";
 import { fillTemplate, fillText } from "./render.ts";
 import { sendSms } from "./sms.ts";
+import { enqueueMail, processMailJobs } from "./mailQueue.ts";
 
 const inFlight = new Set<number>();
 
@@ -31,25 +32,32 @@ const REMINDER: Record<string, { subject: string; body: (link: string) => string
 /** Sends the one-time awareness reminder to anyone who received a real message and never clicked it. */
 export async function sendReminders(afterSeconds = config.reminderAfterSeconds): Promise<number> {
   const pending = await query(
-    `SELECT r.id, r.token, e.email, e.phone, e.language, c.delivery
+    `SELECT r.id, r.token, r.campaign_id, e.email, e.phone, e.language, c.delivery
        FROM recipients r JOIN employees e ON e.id = r.employee_id JOIN campaigns c ON c.id = r.campaign_id
       WHERE r.sent_at IS NOT NULL AND r.reminder_sent_at IS NULL AND r.clicked_at IS NULL AND r.error IS NULL
+        AND NOT EXISTS (SELECT 1 FROM mail_jobs j WHERE j.recipient_id=r.id AND j.kind='campaign' AND j.provider_status IN ('bounced','failed','suppressed','complained'))
         AND c.delivery IN ('email', 'sms') AND c.status IN ('running', 'completed')
         AND r.sent_at <= now() - make_interval(secs => $1)`,
     [afterSeconds],
   );
-  for (const r of pending) {
+  let accepted = 0;
+  for (const id of new Set(pending.filter(r=>r.delivery==='email').map(r=>r.campaign_id))) {
+    await enqueueMail(id,REMINDER,afterSeconds);
+    accepted += await processMailJobs(id,'reminder');
+  }
+  for (const r of pending.filter(r=>r.delivery==='sms')) {
     const link = `${config.appUrl}/a/${r.token}`;
     const text = REMINDER[r.language] ?? REMINDER.en;
     try {
       if (r.delivery === "sms") await sendSms({ to: r.phone, text: text.sms(link) });
       else await sendMail({ to: r.email, fromName: "PhishGuard", subject: text.subject, html: text.body(link) });
       await query("UPDATE recipients SET reminder_sent_at = now() WHERE id = $1", [r.id]);
+      accepted++;
     } catch {
       // Left for the next tick to retry; sent_at/error on the original message are untouched.
     }
   }
-  return pending.length;
+  return accepted;
 }
 
 /** Delivers every not-yet-sent recipient of a running campaign. Safe to call again: it resumes. */
@@ -59,6 +67,11 @@ export async function deliver(campaignId: number): Promise<void> {
   try {
     const campaign = await one("SELECT delivery FROM campaigns WHERE id = $1 AND status = 'running'", [campaignId]);
     if (!campaign) return;
+    if (campaign.delivery === 'email') {
+      await enqueueMail(campaignId);
+      await processMailJobs(campaignId,'campaign');
+      return;
+    }
     if (campaign.delivery === "inbox") {
       await query("UPDATE recipients SET sent_at = now() WHERE campaign_id = $1 AND sent_at IS NULL", [campaignId]);
       return;
@@ -115,5 +128,6 @@ export async function runDueCampaigns(): Promise<void> {
       WHERE c.status = 'running' AND r.sent_at IS NULL AND r.error IS NULL`,
   );
   for (const { id } of unfinished) await deliver(id);
+  await processMailJobs();
   await sendReminders();
 }

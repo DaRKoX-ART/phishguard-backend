@@ -16,6 +16,7 @@ import templates from "./routes/templates.ts";
 import tracking from "./routes/tracking.ts";
 import ai from "./routes/ai.ts";
 import operations from "./routes/operations.ts";
+import mailWebhook from "./routes/mailWebhook.ts";
 
 export function createApp() {
   const app = express();
@@ -23,6 +24,8 @@ export function createApp() {
   // The tracking pixel is loaded by mail clients from another origin.
   app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
   app.use(cors({ origin: config.production ? config.appUrl : true }));
+  // Signature verification must receive the original bytes before any JSON parser.
+  app.use('/api',mailWebhook);
   app.use("/api", ai);
   app.use(express.json({ limit: "1mb" }));
 
@@ -34,6 +37,7 @@ export function createApp() {
   app.use("/api", () => { throw new HttpError(404, "Not found"); });
 
   const errors: ErrorRequestHandler = (error, _req, res, _next) => {
+    if (res.headersSent) { res.destroy(); return; }
     const status = error.status ?? 500;
     if (status >= 500) console.error(error);
     res.status(status).json({ error: status >= 500 && !(error instanceof HttpError) ? "Server error" : error.message });

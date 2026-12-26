@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { auth } from "../auth.ts";
-import { one, query } from "../db.ts";
+import { one, query, transaction } from "../db.ts";
 import { HttpError, idParam, parse } from "../http.ts";
 import { cleanHtml } from "../render.ts";
 import { fillTemplate, fillText } from "../render.ts";
@@ -60,11 +60,18 @@ router.put("/templates/:id", auth("admin"), async (req, res) => {
   const id = idParam(req);
   const t = parse(template, req.body);
   await ensureUnique(t.scenario, t.language, id);
-  const updated = await one(
-    `UPDATE templates SET (${columns}) = ($2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) WHERE id = $1 RETURNING *`,
-    [id, ...values(t)],
-  );
-  if (!updated) throw new HttpError(404, "Not found");
+  const updated = await transaction(async (run) => {
+    const [existing] = await run("SELECT id FROM templates WHERE id=$1 FOR UPDATE", [id]);
+    if (!existing) throw new HttpError(404, "Not found");
+    if ((await run("SELECT 1 FROM campaigns WHERE template_id=$1 UNION SELECT 1 FROM recipients WHERE template_id=$1", [id])).length) {
+      throw new HttpError(409, "This template is used by a campaign. Duplicate it to create an editable version without changing campaign history.");
+    }
+    const [saved] = await run(
+      `UPDATE templates SET (${columns}) = ($2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) WHERE id = $1 RETURNING *`,
+      [id, ...values(t)],
+    );
+    return saved;
+  });
   res.json(updated);
 });
 

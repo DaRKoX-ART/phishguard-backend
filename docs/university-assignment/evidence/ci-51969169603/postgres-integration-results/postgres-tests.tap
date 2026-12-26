@@ -1,0 +1,18 @@
+
+> server@1.0.0 test:postgres
+> node --test test/postgres.integration.ts
+
+▶ PostgreSQL transactions, edit/launch races and multi-worker mail leases
+  ✔ pool transaction rollback and client release (6.283819ms)
+  ✔ launch waits for an editing transaction and uses its committed recipients (13.883511ms)
+  ✔ actual edit API waits for launch and rejects without replacing tokens (43.834341ms)
+  ✔ two PostgreSQL workers do not send the same durable mail job twice (66.259264ms)
+✔ PostgreSQL transactions, edit/launch races and multi-worker mail leases (181.422668ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 537.570665

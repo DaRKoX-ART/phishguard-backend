@@ -94,6 +94,22 @@ test("wrong password is rejected", async () => {
   assert.equal((await call("POST", "/auth/login", undefined, { email: "boss@company.demo", password: "nope" })).status, 401);
 });
 
+test("report and CSV endpoints reject reversed date ranges", async () => {
+  for (const path of ["/reports", "/reports/export.csv"]) {
+    assert.equal((await call("GET", `${path}?from=2026-12-31&to=2026-01-01`, admin)).status, 400);
+    assert.equal((await call("GET", `${path}?from=2026-01-01&to=2026-01-01`, admin)).status, 200);
+  }
+});
+
+test("multibyte passwords exceeding bcrypt's byte limit are rejected before hashing", async () => {
+  const result = await call("POST", "/users", admin, {
+    name: "Synthetic", email: "unicode@example.test", password: "א".repeat(37), role: "hr",
+  });
+  assert.equal(result.status, 400);
+  assert.match(result.body.error, /72 UTF-8 bytes/);
+  assert.equal((await call("POST", "/auth/password", admin, { current: "test-password-1", next: "א".repeat(37) })).status, 400);
+});
+
 test("campaign preview personalises the chosen employee without tracking an interaction", async () => {
   const result = await call("POST", `/templates/${templateId}/preview`, admin, { employee_id: employeeIds[0] });
   assert.equal(result.status, 200);
@@ -263,4 +279,36 @@ test("templates can be edited, are cleaned, and are protected while in use", asy
   assert.equal((await call("PUT", `/templates/${created.body.id}`, admin, { ...created.body, body_html: "no link" })).status, 400);
   assert.equal((await call("DELETE", `/templates/${created.body.id}`, admin)).status, 204);
   assert.equal((await call("DELETE", `/templates/${templateId}`, admin)).status, 409);
+  assert.equal((await call("PUT", `/templates/${templateId}`, admin, { ...source, name: "Changed history" })).status, 409);
+  const duplicate = await call("POST", "/templates", admin, { ...source, scenario: "editable-copy" });
+  assert.equal(duplicate.status, 201);
+  assert.equal((await call("PUT", `/templates/${duplicate.body.id}`, admin, { ...duplicate.body, name: "Editable copy" })).status, 200);
+});
+
+test("password changes revoke every old session while leaving other users signed in", async () => {
+  const email = "session-test@company.demo";
+  await call("POST", "/users", admin, { name: "Session test", email, password: "old-password-123", role: "hr" });
+  const first = await login(email, "old-password-123");
+  const second = await login(email, "old-password-123");
+  assert.equal((await call("POST", "/auth/password", first, { current: "old-password-123", next: "new-password-456" })).status, 204);
+  for (const token of [first, second]) assert.equal((await call("GET", "/auth/me", token)).status, 401);
+  assert.equal((await call("POST", "/auth/login", undefined, { email, password: "old-password-123" })).status, 401);
+  const fresh = await login(email, "new-password-456");
+  assert.equal((await call("GET", "/auth/me", fresh)).status, 200);
+  assert.equal((await call("GET", "/auth/me", admin)).status, 200);
+});
+
+test("employee deletion preserves referenced campaign history", async () => {
+  assert.equal((await call("DELETE", `/employees/${employeeIds[0]}`, admin)).status, 409);
+  assert.ok((await call("GET", "/employees", admin)).body.some((e: any) => e.id === employeeIds[0]));
+  const unused = (await call("POST", "/employees", admin, { name: "Unused", email: "unused@company.demo" })).body;
+  assert.equal((await call("DELETE", `/employees/${unused.id}`, admin)).status, 204);
+});
+
+test('sessions older than thirty minutes are rejected even if a legacy token has a longer expiry',async()=>{
+  const {default:jwt}=await import('jsonwebtoken');const {config}=await import('../src/config.ts');
+  const [{id}]=await query("SELECT id FROM users WHERE email='boss@company.demo'");
+  const old=jwt.sign({sub:String(id),av:0,iat:Math.floor(Date.now()/1000)-31*60},config.jwtSecret,{expiresIn:'8h'});
+  assert.equal((await call('GET','/auth/me',old)).status,401);
+  assert.equal((await call('GET','/auth/me',admin)).status,200);
 });

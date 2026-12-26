@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
 import { auth } from "../auth.ts";
-import { one, query } from "../db.ts";
+import { one, query, transaction, type Db } from "../db.ts";
 import { deliver, launch } from "../delivery.ts";
 import { HttpError, idParam, parse } from "../http.ts";
 import { emailEnabled, recipientAllowed } from "../mailer.ts";
@@ -52,12 +52,12 @@ async function validate(body: z.infer<typeof campaign>) {
 }
 
 /** Each employee gets the scenario in their own language when that translation exists. */
-async function setRecipients(campaignId: number, { template, employees }: Awaited<ReturnType<typeof validate>>) {
-  const variants = await query("SELECT id, language FROM templates WHERE scenario = $1", [template.scenario]);
-  await query("DELETE FROM recipients WHERE campaign_id = $1", [campaignId]);
+async function setRecipients(campaignId: number, { template, employees }: Awaited<ReturnType<typeof validate>>, run: Db["query"]) {
+  const variants = await run("SELECT id, language FROM templates WHERE scenario = $1", [template.scenario]);
+  await run("DELETE FROM recipients WHERE campaign_id = $1", [campaignId]);
   for (const employee of employees) {
     const variant = variants.find((v) => v.language === employee.language);
-    await query("INSERT INTO recipients (campaign_id, employee_id, template_id, token) VALUES ($1,$2,$3,$4)", [
+    await run("INSERT INTO recipients (campaign_id, employee_id, template_id, token) VALUES ($1,$2,$3,$4)", [
       campaignId, employee.id, variant?.id ?? template.id, randomBytes(24).toString("base64url"),
     ]);
   }
@@ -74,8 +74,8 @@ router.get("/campaigns/:id", auth("admin", "hr"), async (req, res) => {
   // The personal link token is only exposed to admins.
   const recipients = await query(
     `SELECT r.id, r.employee_id, r.error, r.sent_at, r.opened_at, r.clicked_at, r.submitted_at, r.educated_at, r.reported_at,
-            e.name, e.email, e.department ${res.locals.user.role === "admin" ? ", r.token" : ""}
-       FROM recipients r JOIN employees e ON e.id = r.employee_id WHERE r.campaign_id = $1 ORDER BY e.name`,
+            e.name, e.email, e.department, m.state AS delivery_state, m.provider_status, m.provider_event_at, m.last_error AS delivery_note ${res.locals.user.role === "admin" ? ", r.token, m.provider_message_id" : ""}
+       FROM recipients r JOIN employees e ON e.id = r.employee_id LEFT JOIN mail_jobs m ON m.recipient_id=r.id AND m.kind='campaign' WHERE r.campaign_id = $1 ORDER BY e.name`,
     [found.id],
   );
   res.json({ ...found, recipients });
@@ -84,25 +84,31 @@ router.get("/campaigns/:id", auth("admin", "hr"), async (req, res) => {
 router.post("/campaigns", auth("admin"), async (req, res) => {
   const body = parse(campaign, req.body);
   const checked = await validate(body);
-  const { id } = (await one(
-    "INSERT INTO campaigns (name, description, template_id, delivery, scheduled_at, status) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
-    [body.name, body.description, body.template_id, body.delivery, ...schedule(body)],
-  ))!;
-  await setRecipients(id, checked);
+  const id = await transaction(async (run) => {
+    const [{ id }] = await run(
+      "INSERT INTO campaigns (name, description, template_id, delivery, scheduled_at, status) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
+      [body.name, body.description, body.template_id, body.delivery, ...schedule(body)],
+    );
+    await setRecipients(id, checked, run);
+    return id;
+  });
   res.status(201).json(await findCampaign(id));
 });
 
 router.put("/campaigns/:id", auth("admin"), async (req, res) => {
   const id = idParam(req);
   const body = parse(campaign, req.body);
-  const current = await findCampaign(id);
-  if (!["draft", "scheduled"].includes(current.status)) throw new HttpError(409, "Only campaigns that have not started can be edited");
   const checked = await validate(body);
-  await query(
-    "UPDATE campaigns SET name=$2, description=$3, template_id=$4, delivery=$5, scheduled_at=$6, status=$7 WHERE id=$1",
-    [id, body.name, body.description, body.template_id, body.delivery, ...schedule(body)],
-  );
-  await setRecipients(id, checked);
+  await transaction(async (run) => {
+    const [current] = await run("SELECT status FROM campaigns WHERE id=$1 FOR UPDATE", [id]);
+    if (!current) throw new HttpError(404, "Campaign not found");
+    if (!["draft", "scheduled"].includes(current.status)) throw new HttpError(409, "Only campaigns that have not started can be edited");
+    await run(
+      "UPDATE campaigns SET name=$2, description=$3, template_id=$4, delivery=$5, scheduled_at=$6, status=$7 WHERE id=$1",
+      [id, body.name, body.description, body.template_id, body.delivery, ...schedule(body)],
+    );
+    await setRecipients(id, checked, run);
+  });
   res.json(await findCampaign(id));
 });
 
@@ -117,13 +123,18 @@ router.post("/campaigns/:id/launch", auth("admin"), async (req, res) => {
 });
 
 router.post("/campaigns/:id/complete", auth("admin"), async (req, res) => {
-  const done = await one("UPDATE campaigns SET status='completed', completed_at=now() WHERE id=$1 AND status='running' RETURNING id", [idParam(req)]);
-  if (!done) throw new HttpError(409, "Only a running campaign can be completed");
+  const done = await one("UPDATE campaigns SET status='completed', completed_at=now() WHERE id=$1 AND status='running' AND NOT EXISTS (SELECT 1 FROM recipients WHERE campaign_id=$1 AND sent_at IS NULL AND error IS NULL) RETURNING id", [idParam(req)]);
+  if (!done) throw new HttpError(409, "Only a running campaign with no pending deliveries can be completed");
   res.json(await findCampaign(done.id));
 });
 
 router.delete("/campaigns/:id", auth("admin"), async (req, res) => {
-  await query("DELETE FROM campaigns WHERE id = $1", [idParam(req)]);
+  const id=idParam(req);
+  await transaction(async run=>{
+    await run('SELECT id FROM campaigns WHERE id=$1 FOR UPDATE',[id]);
+    if ((await run("SELECT id FROM mail_jobs WHERE content_id IN (SELECT id FROM mail_content WHERE campaign_id=$1) AND state='sending' LIMIT 1",[id])).length) throw new HttpError(409,'Delivery is in progress. Wait for the worker before deleting this campaign.');
+    await run('DELETE FROM campaigns WHERE id=$1',[id]);
+  });
   res.status(204).end();
 });
 

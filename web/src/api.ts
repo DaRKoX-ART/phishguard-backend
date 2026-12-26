@@ -1,10 +1,12 @@
 declare global { interface Window { __PG_API__?: string } }
 
 const base = () => `${window.__PG_API__ ?? "http://localhost:4000"}/api`;
-export const session = {
-  get: () => sessionStorage.getItem("pg_token"),
-  set: (token: string | null) => (token ? sessionStorage.setItem("pg_token", token) : sessionStorage.removeItem("pg_token")),
-};
+// No persistent bearer token: refreshing/closing this page requires signing in again.
+// Clear tokens left behind by older versions without reading or reusing them.
+sessionStorage.removeItem('pg_token');
+localStorage.removeItem('pg_token');
+let accessToken: string | null = null;
+export const session = { get: () => accessToken, set: (token: string | null) => { accessToken=token; } };
 
 export async function request(path: string, method = "GET", body?: unknown, signal?: AbortSignal): Promise<Response> {
   const token = session.get();

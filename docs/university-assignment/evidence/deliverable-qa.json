@@ -1,0 +1,12 @@
+{
+  "report_pages": 45,
+  "mvp_pages": 1,
+  "embedded_font": "Segoe UI / Segoe UI Bold",
+  "ai_visual_review": "all report pages and MVP inspected; not a human Code Review",
+  "body_text_below_footer": false,
+  "backlog_entities": 32,
+  "native_parent_links": 28,
+  "blank_real_data_templates_verified": true,
+  "team_estimates_and_assignees": "unfilled",
+  "production_deployment": "not performed"
+}

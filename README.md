@@ -19,3 +19,8 @@ The release is prepared and locally tested. Live account access, deployment, DNS
 ## Frontend source
 
 The matching React frontend is included under web/. Run npm ci and npm run build from that folder, then upload dist contents to Hostinger. The root remains the Render backend.
+## Academic review package
+
+The current AI-assisted assignment draft is in [docs/university-assignment/START-HERE.md](docs/university-assignment/START-HERE.md). It includes the Hebrew report and editable sources, the student approval document, the Arabic explanation guide, verified test evidence, and the linked proposed backlog.
+
+Human review and real survey/team participation remain pending. This branch does not deploy production.
