@@ -4,7 +4,7 @@ import re, json, html, sys
 from reportlab.platypus import SimpleDocTemplate, Spacer, PageBreak, KeepTogether
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
-from reportlab.graphics.shapes import Drawing, Line
+from reportlab.graphics.shapes import Drawing, Line, String
 from reportlab.graphics import renderSVG
 import build_submission as base_theme
 from build_submission import RTL as BaseRTL, table as base_table, architecture, er, box, arrow, WIDTH
@@ -52,7 +52,7 @@ summary=json.loads((BASE/'evidence/verification-summary.json').read_text(encodin
 def component_diagram():
     d=Drawing(WIDTH,210)
     box(d,0,140,140,60,'React pages','Hostinger / browser')
-    box(d,180,140,140,60,'api.ts','HTTP + sessionStorage')
+    box(d,180,140,140,60,'api.ts','HTTP + memory-only token')
     box(d,355,140,140,60,'Express routes','auth + Zod')
     box(d,355,20,140,65,'Domain services','delivery / AI / render / stats')
     box(d,180,20,140,65,'db.ts','query + transaction')
@@ -67,19 +67,29 @@ def authentication_diagram():
     box(d,0,150,140,60,'Browser','POST /auth/login')
     box(d,175,150,145,60,'Express + bcrypt','Compare stored password hash')
     box(d,355,150,140,60,'Database','Current user + role')
-    box(d,175,30,145,65,'JWT: HS256 / 8h','Returned to sessionStorage')
-    box(d,355,30,140,65,'Each API request','Verify JWT + reload role')
+    box(d,175,30,145,65,'JWT: HS256 / 30m','Memory only; reload signs out')
+    box(d,355,30,140,65,'Each API request','JWT + role + auth_version')
     arrow(d,140,180,175,180);arrow(d,320,180,355,180)
     arrow(d,245,150,245,95);arrow(d,320,60,355,60)
     arrow(d,425,95,425,150)
     renderSVG.drawToFile(d,str(CH/'authentication-flow.svg'));return d
 
 def complete_erd():
-    d=er()
+    d=Drawing(WIDTH,480)
+    base=er();base.transform=(1,0,0,1,0,180);d.add(base)
     # A language-specific recipient template is a second FK, independent of the base campaign template.
-    d.add(Line(325,240,340,240,strokeColor=colors.HexColor('#263f67'),strokeWidth=1))
-    d.add(Line(340,240,340,30,strokeColor=colors.HexColor('#263f67'),strokeWidth=1))
-    arrow(d,340,30,355,30)
+    d.add(Line(325,420,340,420,strokeColor=colors.HexColor('#263f67'),strokeWidth=1))
+    d.add(Line(340,420,340,210,strokeColor=colors.HexColor('#263f67'),strokeWidth=1))
+    arrow(d,340,210,355,210)
+    box(d,5,20,140,60,'MAIL_CONTENT','Frozen HTML / sender / URLs')
+    box(d,185,20,140,60,'MAIL_JOBS','Lease / attempts / receipt')
+    box(d,355,20,135,60,'MAIL_EVENTS','Signed event metadata only')
+    arrow(d,145,50,185,50,'1:N')
+    for x1,y1,x2,y2 in [(255,280,255,140),(255,140,75,140),(423,180,423,110),(423,110,255,110),(185,420,160,420),(160,420,160,100),(160,100,75,100)]:
+        d.add(Line(x1,y1,x2,y2,strokeColor=colors.HexColor('#263f67'),strokeWidth=1))
+    arrow(d,75,140,75,80);arrow(d,255,110,255,80)
+    d.add(Line(325,50,355,50,strokeColor=colors.HexColor('#148a94'),strokeDashArray=[3,3],strokeWidth=1))
+    d.add(String(WIDTH/2,4,'Events match jobs by provider_message_id (logical link; no FK).',textAnchor='middle',fontName='Helvetica',fontSize=8,fillColor=colors.HexColor('#65758b')))
     renderSVG.drawToFile(d,str(CH/'data-model.svg'));return d
 
 def footer(c,d):

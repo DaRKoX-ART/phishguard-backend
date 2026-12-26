@@ -18,3 +18,15 @@ Base URL מקומי: `http://localhost:4000/api`. Base URL ייצור: `https://
 | POST | /ai/assist | Admin/HR | task ושיחה ותמונה בהתאם ל-Zod; 400/503; אין הפעלה |
 | GET | /operations/readiness | Admin | דוח מוכנות ללא secrets |
 | GET | /health | ציבורי | status/database; אינו SLA |
+
+## תוספות בגרסת המועמד
+
+| שיטה | נתיב | הרשאה | חוזה |
+| --- | --- | --- | --- |
+| POST | /webhooks/resend | חתימת Svix בלבד; ללא JWT | raw JSON עד 128KB; כותרות svix-id/timestamp/signature. secret חסר: 503; חתימה/זמן/קלט לא תקין: 400; אירוע מוכר: recorded; לא מוכר: ignored |
+| GET | /operations/mail-queue | Admin | counts לפי kind/state ועד 100 משימות failed/review; ללא context, token או secrets |
+| GET | /campaigns/:id | Admin/HR | delivery_state, provider_status, provider_event_at ו-delivery_note לכל נמען; מזהה ספק ו-token למנהל בלבד |
+| GET | /reports | Admin/HR | עד 200 קבוצות ו-365 ימים, limits.truncated ואגרגציה מלאה ב-totals. delivery מבחין delivered/bounced/needs_review |
+| GET | /reports/export.csv | Admin/HR | CSV זורם ב-500 שורות לעמוד; X-Report-Rows. מעל 100,000: 413 ודרישת סינון |
+
+ה-session של הלקוח בזיכרון בלבד; token תקף עד 30 דקות והשרת אוכף גם maxAge על טוקנים ישנים. רענון דף דורש התחברות חדשה. שינוי סיסמה מבטל tokens לפי auth_version. הפעלת webhook בייצור דורשת הגדרה ופריסה לפי production-activation-he.md; אין במסמך טענה שכבר הופעל.

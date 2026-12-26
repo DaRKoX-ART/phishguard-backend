@@ -9,7 +9,7 @@ flowchart LR
 
 
 flowchart TD
- UI[React pages + sessionStorage] --> HTTP[api.ts request wrapper]
+ UI[React pages + memory token] --> HTTP[api.ts request wrapper]
  HTTP --> ROUTES[Express routes + auth + Zod]
  ROUTES --> DOMAIN[delivery / render / stats / ai]
  ROUTES --> DB[db.ts query + transaction]
@@ -23,6 +23,11 @@ erDiagram
  CAMPAIGNS ||--o{ RECIPIENTS : contains
  EMPLOYEES ||--o{ RECIPIENTS : targeted
  USERS ||--o{ AI_ACTIVITY : performs
+ CAMPAIGNS ||--o{ MAIL_CONTENT : freezes
+ TEMPLATES ||--o{ MAIL_CONTENT : snapshots
+ MAIL_CONTENT ||--o{ MAIL_JOBS : supplies
+ RECIPIENTS ||--o{ MAIL_JOBS : delivery
+ MAIL_EVENTS }o..o{ MAIL_JOBS : provider_message_id_logical
 
 
 sequenceDiagram
@@ -32,7 +37,7 @@ sequenceDiagram
  U->>A: POST /auth/login (credentials)
  A->>D: user by normalized email
  A->>A: bcrypt compare
- A-->>U: JWT exp 8h + user
+ A-->>U: JWT exp 30m + auth_version + user
  U->>A: Authorization Bearer JWT
  A->>A: verify HS256
  A->>D: reload current role

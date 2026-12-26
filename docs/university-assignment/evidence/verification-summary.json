@@ -1,14 +1,14 @@
 {
   "date_utc": "2026-12-26T14:46:34.500878+00:00",
   "tests": {
-    "tests": 54,
-    "pass": 54,
+    "tests": 64,
+    "pass": 64,
     "fail": 0
   },
   "coverage_loaded_backend_modules": {
-    "lines": 91.97,
-    "branches": 80.12,
-    "functions": 83.56
+    "lines": 92.44,
+    "branches": 80.05,
+    "functions": 84.05
   },
   "dependencies": {
     "backend": {
@@ -46,15 +46,18 @@
     "CR03",
     "CR04",
     "CR05",
-    "CR07",
-    "CR09"
-  ],
-  "remaining_findings": [
     "CR06",
+    "CR07",
     "CR08",
+    "CR09",
     "CR10",
     "CR11",
     "CR12"
   ],
-  "production_deployment": "not performed"
+  "remaining_findings": [],
+  "production_deployment": "not_performed",
+  "browser_tests": 3,
+  "postgres_tests": 5,
+  "technical_ci": "https://github.com/DaRKoX-ART/phishguard-backend/actions/runs/51969169603",
+  "verified_code_commit": "d83b66bce222ba350b148afbbf4cfcbf415a27bc"
 }

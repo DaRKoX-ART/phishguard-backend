@@ -1,9 +1,9 @@
 <!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><title>PhishGuard - המשימה המרכזת</title><style>body{font-family:"Segoe UI",Arial,sans-serif;background:#edf2f7;color:#172b43;margin:0}main{max-width:1050px;margin:32px auto;background:white;padding:64px;line-height:1.85;box-shadow:0 16px 60px #18324914;border-radius:18px}h1{background:linear-gradient(125deg,#10253d,#234662);color:white;padding:48px 38px;border-radius:12px;font-size:34px;line-height:1.5;margin:0 0 34px}h2{color:#17374f;border-right:5px solid #148a94;padding-right:16px;margin-top:45px;font-size:25px}h3{color:#205773;margin-top:27px;font-size:20px}table{border-collapse:collapse;width:100%;font-size:14px;margin:24px 0;table-layout:fixed}td{border-bottom:1px solid #dce5ed;padding:13px 11px;vertical-align:top;overflow-wrap:anywhere}tr:nth-child(2n){background:#f0f5f9}tr:first-child{background:#16364f;color:white;font-weight:600}pre{overflow:auto;background:#f0f5f9;padding:20px;border-radius:10px;font-size:13px}a{color:#127d89}img{max-width:100%}p{margin:14px 0}@media print{main{padding:0;margin:0;box-shadow:none}body{background:white}h1{background:#10253d;-webkit-print-color-adjust:exact}h2,h3{break-after:avoid}tr{break-inside:avoid}}</style><main><h1>המשימה המרכזת - בניית תוכנית פיתוח ואיכות אג&#x27;ילית לפרויקט Phish-Guard</h1>
-<h2>עדכון גרסת הסקירה הנוכחית</h2>
-<p>עדכון זה גובר על המספרים ההיסטוריים בפרקים ובקישורי CI קודמים. בריצה המקומית הנוכחית: 54/54 בדיקות עברו, ללא כישלונות. כיסוי מודולי Backend טעונים: 91.97% שורות, 80.12% ענפים, 83.56% פונקציות. Typecheck ובניית Frontend עברו. ראיות: evidence/backend-tests.tap, backend-typecheck-current.txt, frontend-build-current.txt.</p>
-<p>תוקנו בענף הסקירה CR05 (ביטול sessions בשינוי סיסמה), CR07 (הגנת תבנית בשימוש ושכפול לעריכה), CR09 (מניעת מחיקת עובד המשנה היסטוריית קמפיין). יחד עם CR01-CR04 יש שבעה ממצאים שטופלו. נוספו מיגרציות DB; לא הופעלו בייצור.</p>
-<p>חמישה ממצאים נותרו פתוחים: CR06 תור משלוח עמיד ומניעת כפילות לאחר crash; CR08 מזהה ספק ו-webhook מסירה חתום; CR10 החלטת session/CSP ובדיקת דפדפן; CR11 מבחן תחרות PostgreSQL ייעודי; CR12 מדידת דוחות בנפח גדול. אין טענה שהמערכת מוכנה לכל חברה או שכל חוב טכני נפתר.</p>
-<p>הטופס student-team-workbook-he.html מאפשר רישום פגישה אמיתית, אומדנים עצמאיים, דיון והחלטות והורדת JSON מקומי. אין תשובות, קולות או אישורים ממולאים. הסקר, בדיקות המשתמשים, סקירת אדם, תובנה מהכיתה ואישור החלטות עדיין דורשים השתתפות אמיתית. הוראות המעבר לייצור ב-review-release-checklist-he.md.</p>
+<h2>עדכון טכני נוכחי - כל חמשת הממצאים טופלו</h2>
+<p>64/64 בדיקות Backend עברו; כיסוי מודולים טעונים: 92.44% שורות, 80.05% ענפים, 84.05% פונקציות. בנוסף עברו 3 בדיקות דפדפן ו-5 בדיקות PostgreSQL. שלושת jobs עברו ב-CI: https://github.com/DaRKoX-ART/phishguard-backend/actions/runs/51969169603. Commit קוד מאומת: d83b66bce222ba350b148afbbf4cfcbf415a27bc.</p>
+<p>CR06: תור DB עם leases, תוכן קפוא ו-idempotency; CR08: receipt ואירועי מסירה חתומים; CR10: token בזיכרון, CSP ו-DOMPurify; CR11: בדיקות תחרות אמיתיות; CR12: דוחות מוגבלים ו-CSV זורם. כל 12 הממצאים קיבלו טיפול בענף הסקירה. אין ממצא מבין החמישה שנותר ללא מימוש.</p>
+<p>נותרו תנאי הפעלה וקבלה: סקירה אנושית, פריסת אותה גרסה ללקוח ולשרת, הגדרת webhook secret ואימות אירוע מסירה אמיתי, ובחירת אירוח רציף אם נדרשת עבודה ללא שינה. לא בוצעה פריסה ולא הוצאו הוצאות. אין טענה ל-100% אבטחה, מסירה או זמינות. הסקר, Poker והחלטות סטודנטים עדיין דורשים השתתפות אמיתית.</p>
+<p>המסמך technical-review-closure-he.md מסכם מימוש, ראיות ומגבלות. production-activation-he.md מכיל הוראות הפעלה. מספרים ישנים וקישורי CI קודמים בפרקים מתארים מדידות היסטוריות; העדכון הנוכחי גובר עליהם.</p>
 <p>טיוטת AI שהכין OpenAI Codex לביקורת הסטודנטים. המלצות, אומדנים וחלוקת תפקידים אינם החלטות צוות מאושרות. תאריך הכנה: 26.12.2026.</p>
 <p>מגישים לפי מסמך המקור: מוחמד דרויש ודיאנה חבוס. מנחה הפרויקט לפי המקור: רגא שאמא. פרטי קורס/מרצה סופיים לאישור הצוות. תאריך: 26.12.2026.</p>
 <h2>תוכן עניינים</h2>
@@ -148,6 +148,7 @@
 <p>בסיס המוצר קיים. שלושת ספרינטי ההשלמה מתמקדים באיכות, משוב והגשה; תור עמיד ו-webhook מותנים ב-Spike ובקיבולת, ואינם מתוארים כמושלמים. התוכנית ישימה כ-MVP לימודי לארגון יחיד, ללא התחייבות ל-SLA או מוכנות SaaS. לא שינינו תעדוף בטענה לסקר שלא נערך.</p>
 <p>אישור סטודנטים: ______  חלופה שנבחרה: ______  נימוק: ______  תאריך: ______.</p>
 <h2>7. סקר משתמשים ותעדוף</h2>
+<p>טיוטת AI שהכין OpenAI Codex לביקורת הסטודנטים. המלצות, אומדנים וחלוקת תפקידים אינם החלטות צוות מאושרות. תאריך הכנה: 26.12.2026.</p>
 <h2>הזמנה והסכמה</h2>
 <p>אנו בוחנים מערכת לימודית לתרגול מודעות לפישינג. ההשתתפות וולונטרית ואורכת כ-5 דקות. אפשר לדלג או להפסיק בכל עת. אין להזין שם, דוא״ל, מספר טלפון, פרטי מעסיק או מידע סודי. אין צורך לשלוח צילומי דוא״ל אמיתי. אנו מבקשים תשובות על צרכים וחוויית שימוש כללית. סיכום ההגשה יהיה מצרפי. שמירת מקור התשובות תוגבל לחברי הצוות המאושרים בלבד; משך השמירה ייקבע על ידם לפני הפצה. אין להעביר תשובות גולמיות או מזהות לכלי AI.</p>
 <p>קהל מוצע: מנהלי IT/אבטחה, HR ועובדים. יעד דגימה מוצע: 10-15 משיבים במגוון תפקידים; זהו יעד ולא מספר משתתפים בפועל. יש לתעד שיטת גיוס והטיית נוחות. אין לטעון לייצוג סטטיסטי של כלל החברות.</p>
@@ -302,6 +303,7 @@
 <p>חלוקת תפקידים אינה הוכחת שוויון SP: משימות מוצר ואיסוף משתתפים אינן שקולות לנפח קוד. לפני הספרינט ממלאים קיבולת זמינה לכל אדם ו-SP שנותרו, ומעבירים עבודה כאשר אחד חסום. מפרידים פעולת ספק מ-UI כדי לא לחסום Frontend. מקיימים סקירת קוד בזוג והחלפת הדגמה: כל אחד מתקין ומסביר רכיב שהאחר הוביל. T14 ו-T17 יחד הם עומס שרת גבוה, ולכן מומלץ לבחור אחד או לפצל ולדחות.</p>
 <p>תפקידים שבוצעו בפועל: מוחמד ______; דיאנה ______; ראיות ______. אישור החלוקה ______.</p>
 <h2>13. ארכיטקטורה ו-API</h2>
+<p>טיוטת AI שהכין OpenAI Codex לביקורת הסטודנטים. המלצות, אומדנים וחלוקת תפקידים אינם החלטות צוות מאושרות. תאריך הכנה: 26.12.2026.</p>
 <h2>פריסה ורכיבים</h2>
 <p>Frontend סטטי ב-Hostinger: https://phish-guard.tech. Backend ב-Render: https://phishguard-api-n793.onrender.com. DB מנוהל ב-Neon, PostgreSQL בסכמת phishguard_v2. כתובת התחברות מלאה ומפתחות אינם מופיעים במסמך.</p>
 <figure><svg width="495.27559055118115" height="330" preserveAspectRatio="xMinYMin meet" viewBox="0 0 495 330" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -362,7 +364,7 @@
 			<text x="35.324" y="150" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,300) scale(1,-1)">Hostinger / browser</text>
 			<rect x="180" y="140" width="140" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
 			<text x="236.94" y="178.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,356) scale(1,-1)">api.ts</text>
-			<text x="207.428" y="150" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,300) scale(1,-1)">HTTP + sessionStorage</text>
+			<text x="200.988" y="150" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,300) scale(1,-1)">HTTP + memory-only token</text>
 			<rect x="355" y="140" width="140" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
 			<text x="388.875" y="178.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,356) scale(1,-1)">Express routes</text>
 			<text x="405.764" y="150" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,300) scale(1,-1)">auth + Zod</text>
@@ -392,48 +394,75 @@
 </svg>
 </figure>
 <h2>ERD</h2>
-<figure><svg width="495.27559055118115" height="300" preserveAspectRatio="xMinYMin meet" viewBox="0 0 495 300" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure><svg width="495.27559055118115" height="480" preserveAspectRatio="xMinYMin meet" viewBox="0 0 495 480" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
 	<title>...</title>
 	<desc>...</desc>
 	<clipPath id="clip">
-		<rect x="0" y="0" width="495.27559055118115" height="300"/>
+		<rect x="0" y="0" width="495.27559055118115" height="480"/>
 	</clipPath>
-	<g id="group" transform="scale(1,-1) translate(0,-300)" style="clip-path: url(#clip)">
+	<g id="group" transform="scale(1,-1) translate(0,-480)" style="clip-path: url(#clip)">
 		<g transform="">
-			<rect x="5" y="210" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="57.775" y="250.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,501) scale(1,-1)">USERS</text>
-			<text x="20.979999999999997" y="220" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,440) scale(1,-1)">id, email, role, password_hash</text>
-			<rect x="185" y="210" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="224.72" y="250.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,501) scale(1,-1)">TEMPLATES</text>
-			<text x="200.528" y="220" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,440) scale(1,-1)">scenario, language, body_html</text>
-			<rect x="355" y="210" width="135" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="391.38" y="250.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,501) scale(1,-1)">EMPLOYEES</text>
-			<text x="378.26" y="220" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,440) scale(1,-1)">name, email, department</text>
-			<rect x="185" y="100" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="224.445" y="140.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,281) scale(1,-1)">CAMPAIGNS</text>
-			<text x="205.424" y="110" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,220) scale(1,-1)">template_id, status, delivery</text>
-			<rect x="355" y="0" width="135" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="392.495" y="40.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,81) scale(1,-1)">RECIPIENTS</text>
-			<text x="379.148" y="10" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,20) scale(1,-1)">token, event timestamps</text>
-			<rect x="5" y="100" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="44.44" y="140.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,281) scale(1,-1)">AI_ACTIVITY</text>
-			<text x="34.76" y="110" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,220) scale(1,-1)">user_id, task, outcome</text>
-			<path d="M 75,210 L 75,165 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
-			<polygon points="75 165, 72 171, 78 171" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
-			<text x="79.0" y="192.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,385) scale(1,-1)">1:N</text>
-			<path d="M 255,210 L 255,165 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
-			<polygon points="255 165, 252 171, 258 171" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
-			<text x="259.0" y="192.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,385) scale(1,-1)">1:N</text>
-			<path d="M 325,120 L 380,65 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
-			<polygon points="380 65, 377 71, 383 71" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
-			<text x="356.5" y="97.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,195) scale(1,-1)">1:N</text>
-			<path d="M 423,210 L 423,65 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
-			<polygon points="423 65, 420 71, 426 71" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
-			<text x="427.0" y="142.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,285) scale(1,-1)">1:N</text>
-			<path d="M 325,240 L 340,240 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
-			<path d="M 340,240 L 340,30 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
-			<path d="M 340,30 L 355,30 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
-			<polygon points="355 30, 349 33, 349 27" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<g transform=" matrix(1,0,0,1,0,180)">
+				<rect x="5" y="210" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+				<text x="57.775" y="250.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,501) scale(1,-1)">USERS</text>
+				<text x="20.979999999999997" y="220" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,440) scale(1,-1)">id, email, role, password_hash</text>
+				<rect x="185" y="210" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+				<text x="224.72" y="250.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,501) scale(1,-1)">TEMPLATES</text>
+				<text x="200.528" y="220" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,440) scale(1,-1)">scenario, language, body_html</text>
+				<rect x="355" y="210" width="135" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+				<text x="391.38" y="250.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,501) scale(1,-1)">EMPLOYEES</text>
+				<text x="378.26" y="220" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,440) scale(1,-1)">name, email, department</text>
+				<rect x="185" y="100" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+				<text x="224.445" y="140.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,281) scale(1,-1)">CAMPAIGNS</text>
+				<text x="205.424" y="110" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,220) scale(1,-1)">template_id, status, delivery</text>
+				<rect x="355" y="0" width="135" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+				<text x="392.495" y="40.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,81) scale(1,-1)">RECIPIENTS</text>
+				<text x="379.148" y="10" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,20) scale(1,-1)">token, event timestamps</text>
+				<rect x="5" y="100" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+				<text x="44.44" y="140.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,281) scale(1,-1)">AI_ACTIVITY</text>
+				<text x="34.76" y="110" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,220) scale(1,-1)">user_id, task, outcome</text>
+				<path d="M 75,210 L 75,165 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+				<polygon points="75 165, 72 171, 78 171" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+				<text x="79.0" y="192.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,385) scale(1,-1)">1:N</text>
+				<path d="M 255,210 L 255,165 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+				<polygon points="255 165, 252 171, 258 171" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+				<text x="259.0" y="192.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,385) scale(1,-1)">1:N</text>
+				<path d="M 325,120 L 380,65 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+				<polygon points="380 65, 377 71, 383 71" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+				<text x="356.5" y="97.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,195) scale(1,-1)">1:N</text>
+				<path d="M 423,210 L 423,65 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+				<polygon points="423 65, 420 71, 426 71" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+				<text x="427.0" y="142.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,285) scale(1,-1)">1:N</text>
+			</g>
+			<path d="M 325,420 L 340,420 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 340,420 L 340,210 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 340,210 L 355,210 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="355 210, 349 213, 349 207" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<rect x="5" y="20" width="140" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<text x="35.835" y="58.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,116) scale(1,-1)">MAIL_CONTENT</text>
+			<text x="21.652" y="30" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,60) scale(1,-1)">Frozen HTML / sender / URLs</text>
+			<rect x="185" y="20" width="140" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<text x="226.385" y="58.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,116) scale(1,-1)">MAIL_JOBS</text>
+			<text x="210.088" y="30" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,60) scale(1,-1)">Lease / attempts / receipt</text>
+			<rect x="355" y="20" width="135" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<text x="387.495" y="58.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,116) scale(1,-1)">MAIL_EVENTS</text>
+			<text x="372.916" y="30" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,60) scale(1,-1)">Signed event metadata only</text>
+			<path d="M 145,50 L 185,50 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="185 50, 179 53, 179 47" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<text x="169.0" y="55.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,110) scale(1,-1)">1:N</text>
+			<path d="M 255,280 L 255,140 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 255,140 L 75,140 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 423,180 L 423,110 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 423,110 L 255,110 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 185,420 L 160,420 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 160,420 L 160,100 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 160,100 L 75,100 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 75,140 L 75,80 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="75 80, 72 86, 78 86" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<path d="M 255,110 L 255,80 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="255 80, 252 86, 258 86" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<path d="M 325,50 L 355,50 Z" style="stroke: rgb(7%,54%,58%); stroke-linecap: butt; stroke-width: 1; stroke-dasharray: 3, 3;"/>
+			<text x="134.04179527559057" y="4" style="font-family: Helvetica; font-size: 8px;fill: rgb(39%,45%,54%); stroke:none;" transform="translate(0,8) scale(1,-1)">Events match jobs by provider_message_id (logical link; no FK).</text>
 		</g>
 	</g>
 </svg>
@@ -458,11 +487,11 @@
 			<text x="402.77" y="188.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,376) scale(1,-1)">Database</text>
 			<text x="391.544" y="160" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,320) scale(1,-1)">Current user + role</text>
 			<rect x="175" y="30" width="145" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="208.6" y="70.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,141) scale(1,-1)">JWT: HS256 / 8h</text>
-			<text x="197.92000000000002" y="40" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,80) scale(1,-1)">Returned to sessionStorage</text>
+			<text x="204.43" y="70.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,141) scale(1,-1)">JWT: HS256 / 30m</text>
+			<text x="194.148" y="40" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,80) scale(1,-1)">Memory only; reload signs out</text>
 			<rect x="355" y="30" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
 			<text x="383.875" y="70.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,141) scale(1,-1)">Each API request</text>
-			<text x="381.988" y="40" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,80) scale(1,-1)">Verify JWT + reload role</text>
+			<text x="378.092" y="40" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,80) scale(1,-1)">JWT + role + auth_version</text>
 			<path d="M 140,180 L 175,180 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
 			<polygon points="175 180, 169 183, 169 177" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
 			<path d="M 320,180 L 355,180 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
@@ -477,7 +506,7 @@
 	</g>
 </svg>
 </figure>
-<p>JWT נשמר ב-sessionStorage. השרת בודק משתמש ותפקיד מחדש בכל בקשה. שינוי סיסמה כיום אינו מבטל JWT קיים, ואין MFA או שחזור עצמי. אין להציג CORS כתחליף להרשאה.</p>
+<p>בגרסת הסקירה JWT נשמר בזיכרון בלבד, עד 30 דקות. רענון הדף מנתק. השרת מאמת גם auth_version; שינוי סיסמה מבטל טוקנים קודמים. CSP ו-DOMPurify מצמצמים XSS; אין HttpOnly cookie, MFA או שחזור עצמי. CORS אינו תחליף להרשאה.</p>
 <table>
 <tr><td>קבוצה</td><td>Admin</td><td>HR</td><td>Employee / public token</td></tr>
 <tr><td>עובדים, תבניות, קמפיינים</td><td>קריאה/כתיבה</td><td>קריאה</td><td>ללא ניהול</td></tr>
@@ -489,7 +518,7 @@
 <h2>זרימת נתונים ופרטיות</h2>
 <p>מנהל בוחר עובדים ותבנית. השרת מייצר token ייחודי לכל עובד, ושומר קמפיין ונמענים בעסקה אטומית בגרסה המקומית החדשה. עובד מקבל גרסת שפה אם קיימת, אחרת תבנית בסיס. mailer משתמש בשולח האמיתי מה-config וב-allowlist. לאחר קבלת ספק נרשם sent_at. הלקוח מתעד אירועים ומאפס את הטופס בלי לשלוח ערכי שדות. השרת מתעלם מערכי גוף לאירוע submit. שמות עובדים ודוא״ל כן נשמרים. AI מקבל נתונים מצרפיים, שיחה, תבנית נבחרת ותמונה אופציונלית, ולכן יש להימנע מתוכן מזהה בצילום.</p>
 <h2>גבולות</h2>
-<p>תור in-process והמתזמן תלויים בחיי השרת. אין עיבוד רב-instance בטוח או snapshot תבנית. אין webhook מסירה. אין בידוד חברות. SMS כבוי בפריסה הקודמת. אין שינוי בפריסה החיה במסגרת הכנת המשימה.</p>
+<p>תור הדוא״ל ותוכן השליחה נשמרים ב-PostgreSQL; worker משתמש ב-lease ובמפתח idempotency. mail_events שומר metadata חתום ומשויך ל-mail_jobs לפי provider_message_id, ללא FK כדי לאפשר webhook מוקדם. המתזמן עדיין דורש שרת פעיל; שינה דוחה את העבודה אך אינה מוחקת את התור. אין בידוד חברות, ו-SMS כבוי. הגרסה טרם נפרסה. ראו production-activation-he.md.</p>
 <h2>14. תוכנית איכות</h2>
 <p>תוכנית האיכות מחברת בין סיכוני המוצר לבדיקות ולתנאי סיום. QA בודק זרימות והרשאות מתחילת הספרינט, ולא רק לאחר פיתוח UI. Product מגדיר קבלה ומגבלות מדידה, Backend ו-Frontend מיישמים בדיקות לפי השכבה, ו-DevOps דואג לשחזור ללא secrets.</p>
 <p>1. מדדים: smart-metrics.md מגדיר יעד וזמן, ומפריד מדידה בפועל מיעד.</p>
@@ -503,11 +532,12 @@
 <p>תקני קוד: TypeScript strict לפי tsconfig, שמות ברורים, SQL פרמטרי, Zod בקצה השרת, HttpError לשגיאות צפויות, adapters לספקים והימנעות מהדפסת request body או secrets. אין ESLint ייעודי כיום; typecheck הוא static analysis, ואין להציגו כ-linter שלא הוגדר.</p>
 <p>התקדמות תוכנית האיכות מוצגת ב-quality-dashboard.md. בעלי התפקידים והיעדים הם הצעות עד שהסטודנטים יאשרו אותם.</p>
 <h2>15. מדדי SMART</h2>
+<p>טיוטת AI שהכין OpenAI Codex לביקורת הסטודנטים. המלצות, אומדנים וחלוקת תפקידים אינם החלטות צוות מאושרות. תאריך הכנה: 26.12.2026.</p>
 <table>
 <tr><td>מדד</td><td>יעד תחום בזמן</td><td>שיטת מדידה</td><td>תוצאה קיימת</td></tr>
 <tr><td>השלמת משימת קמפיין</td><td>לפחות 80% מהמשתתפים משלימים ללא עזרה בסוף Sprint 2</td><td>הצלחות / ניסיונות תקפים, לפחות 5 משתמשים כיעד מוצע</td><td>לא נמדד</td></tr>
-<tr><td>זמן API</td><td>p95 מתחת ל-1 שנייה בשרת חם, עומס 10 משתמשים מבוקר עד סוף Sprint 3</td><td>תסריט עומס מקומי; cold starts בנפרד</td><td>לא נמדד כעת</td></tr>
-<tr><td>כיסוי Backend</td><td>לפחות 85% שורות ו-75% ענפים במודולים טעונים בכל PR</td><td>Node coverage; אינו frontend או כל קבצי המקור</td><td>91.35% שורות; 80.03% ענפים; 82.59% פונקציות</td></tr>
+<tr><td>זמן API</td><td>p95 מתחת ל-1 שנייה בשרת חם, עומס 10 משתמשים מבוקר עד סוף Sprint 3</td><td>תסריט עומס מקומי; cold starts בנפרד</td><td>benchmark של 52,500 שורות ב-PostgreSQL: p95 214ms ללקוח יחיד בחמש ריצות; יעד 10 משתמשים עדיין לא נמדד</td></tr>
+<tr><td>כיסוי Backend</td><td>לפחות 85% שורות ו-75% ענפים במודולים טעונים בכל PR</td><td>Node coverage; אינו frontend או כל קבצי המקור</td><td>92.44% שורות; 80.05% ענפים; 84.05% פונקציות</td></tr>
 <tr><td>משך build</td><td>פחות מ-3 דקות ב-CI לגרסת סקירה עד סוף Sprint 1</td><td>זמן job מלא כולל install; Vite בנפרד</td><td>Vite: 907ms; אינו זמן job כולל</td></tr>
 <tr><td>זמן מחזור PR</td><td>עד 2 ימי עבודה לחציון PR לאחר תחילת המעקב</td><td>פתיחת PR עד אישור אנושי; לחסום חריגים עם סיבה</td><td>אין היסטוריה תקפה</td></tr>
 <tr><td>פגמים בייצור</td><td>אפס פגמים קריטיים חדשים במשך 14 יום לאחר שחרור</td><td>רישום incidents מאומת; לא מספר ממצאי review</td><td>לא נמדד</td></tr>
@@ -553,35 +583,31 @@
 <p>- [ ] Product מאשר את התנהגות המסירה ואת היקף ה-MVP.</p>
 <p>אין לסמן ״Done״ רק מפני שבדיקות אוטומטיות עברו. שדות אנושיים נותרים ריקים עד ביצוע אמיתי. מאשרים ______; תאריך ______.</p>
 <h2>18. אסטרטגיית בדיקות</h2>
+<p>טיוטת AI שהכין OpenAI Codex לביקורת הסטודנטים. המלצות, אומדנים וחלוקת תפקידים אינם החלטות צוות מאושרות. תאריך הכנה: 26.12.2026.</p>
 <h2>יחידה</h2>
 <p>Node built-in test runner עם assert. מקרי חישוב risk, escaping, placeholders, CSV, JSON ספק, חיתוך תמונה ומדידות layout. יתרון: בדיקות דטרמיניסטיות בלי ספק חיצוני. הקבצים unit.test.ts, imageAssets.test.ts ו-measuredLayout.test.ts הם דוגמאות קיימות.</p>
 <h2>אינטגרציה</h2>
-<p>Express אמיתי על port אקראי מול PGlite memory. בדיקות login, הרשאות, CSV, CRUD, תזמון, תזכורת, התאמה אישית, דוחות ושרשרת אירועים. provider overrides תופסים דוא״ל/SMS במקום לשלוח. בדיקת transactions.test.ts החדשה מכשילה החלפת נמענים אחרי שינוי ושני inserts ומוודאת rollback לשם ולטוקן המקוריים, וכן commit מוצלח. זו בדיקת PGlite; בנוסף נוספה בדיקת pg.Pool ל-rollback/commit ועברה ב-CI עם PostgreSQL 17. מבחן race ייעודי עדיין חסר.</p>
+<p>Express אמיתי על port אקראי מול PGlite memory. בדיקות login, הרשאות, CSV, CRUD, תזמון, תזכורת, התאמה אישית, דוחות ושרשרת אירועים. provider overrides תופסים דוא״ל/SMS במקום לשלוח. נבדקו rollback/commit, outbox, crash/retry ו-webhook חתום. ב-PostgreSQL 17 נבדקו edit/launch בשני סדרים, PUT אמיתי שממתין לנעילה ושני workers שמשתפים תור. חמש בדיקות PostgreSQL עברו ב-CI, כולל suite.</p>
 <h2>מערכת ו-E2E</h2>
-<p>קיים תרחיש API מלא, אך אין כרגע אוטומציית דפדפן מקיפה. תוכנית בדיקת המשתמשים וההדגמה משלימה בדיקת UI אנושית. אין להציג בדיקת API כ-E2E דפדפן. בדיקות נגישות, דפדפנים, cold start, תור רב-instance ושחזור גיבוי טרם אומתו בחבילה הנוכחית.</p>
+<p>קיים תרחיש API מלא ושלוש בדיקות Chromium לחסימת script/connect, session בזיכרון ו-HTML עריך ללא רכיבים פעילים. תעבורת API בבדיקות הדפדפן מדומה במפורש; אלו אינן בדיקות מול השרת החי. תוכנית בדיקת המשתמשים וההדגמה משלימה בדיקת UI אנושית. נגישות מקיפה, דפדפנים נוספים, cold start ושחזור גיבוי עדיין דורשים בדיקה. benchmark נפרד בדק דוחות ו-CSV על 52,500 שורות סינתטיות ב-PostgreSQL.</p>
 <h2>בידוד חברות ואבטחה</h2>
 <p>אין מודל multi-tenant. יש בדיקות roles ובעלות תיבת עובד, ולא בדיקות בידוד חברות מומצאות. אם יאושר SaaS בעתיד, tenant_id, בעלות משאבים ו-tests של cross-tenant יהיו תנאי מקדים לשחרור. בדיקות תלויות npm audit הן snapshot בלבד. תוקנו validation של סיסמה בבתים, טווח תאריכים ובידוד .env בבדיקות.</p>
 <h2>הרצה ורגרסיה</h2>
 <p>npm run typecheck, npm run test:coverage בשרת; npm run build ב-web; npm audit --json בשניהם. דוח TAP וכיסוי נשמרים ב-evidence. יש לקרוא את קוד היציאה; הודעת HttpError לוגית בתסריט כשל צפוי אינה כשלעצמה כישלון בדיקה. אין ספקים חיים במהלך ההרצה ואין נתוני לקוחות.</p>
 <h2>19. CI/CD</h2>
-<p>קישור הריצה: https://github.com/DaRKoX-ART/phishguard-backend/actions/runs/51963171319. Commit הקוד: 775de07ce86d9da3879747ff8eac561952d3084e. הריצה הסתיימה בהצלחה ב-26.12.2026. קישור סקירה: https://github.com/DaRKoX-ART/phishguard-backend/pull/2.</p>
+<p>טיוטת AI שהכין OpenAI Codex לביקורת הסטודנטים. המלצות, אומדנים וחלוקת תפקידים אינם החלטות צוות מאושרות. תאריך הכנה: 26.12.2026.</p>
+<p>קישור הריצה הנוכחית: https://github.com/DaRKoX-ART/phishguard-backend/actions/runs/51969169603. Commit הקוד: d83b66bce222ba350b148afbbf4cfcbf415a27bc. שלושת jobs הסתיימו בהצלחה. קישור סקירה: https://github.com/DaRKoX-ART/phishguard-backend/pull/2. ראיות CI קודמות נשמרות כהיסטוריה בלבד.</p>
 <table>
 <tr><td>Job</td><td>מה רץ</td><td>תוצאה</td></tr>
-<tr><td>verify</td><td>npm ci; typecheck; 52 tests + loaded-module coverage; npm audit</td><td>הצלחה, דוח TAP נשמר</td></tr>
-<tr><td>frontend</td><td>npm ci; TypeScript + Vite build; npm audit</td><td>הצלחה</td></tr>
-<tr><td>postgres</td><td>PostgreSQL 17 זמני; npm ci; test:postgres</td><td>בדיקת rollback/commit אחת עברה, schema סינתטי נמחק</td></tr>
+<tr><td>verify</td><td>npm ci; typecheck; 64 tests + loaded-module coverage; npm audit</td><td>64/64 עברו, דוח TAP נשמר</td></tr>
+<tr><td>frontend</td><td>TypeScript + Vite build; Chromium security; npm audit</td><td>3/3 בדיקות דפדפן עברו</td></tr>
+<tr><td>postgres</td><td>PostgreSQL 17 זמני; rollback/concurrency/leases; benchmark</td><td>5/5 בדיקות ו-52,500 שורות סינתטיות; schemas נמחקו</td></tr>
 </table>
 <p>ה-workflow נמצא ב-.github/workflows/backend-ci.yml. הוא דורש הרשאות contents:read בלבד, לא משתמש בסודות ספק ולא מכיל deployment job. דוח TAP עולה כ-artifact עם always גם אם בדיקה תיכשל. npm audit --audit-level=high חוסם מיזוג על ממצא מעל הסף. אין לטעון ש-npm audit הוא בדיקת חדירה.</p>
 <p>ב-PR מריצים את שלושת jobs. בתיקיית השרת מריצים מקומית npm run typecheck ו-npm run test:coverage; ב-web npm run build. לבדיקת PostgreSQL בנפרד מגדירים TEST_POSTGRES_URL לשירות זמני בלבד ומריצים npm run test:postgres. הסקריפט יוצר schema עם שם אקראי ומסיר רק אותו. אין להשתמש ב-URL ייצור.</p>
-<p>כיסוי מקומי של מודולים טעונים נשמר בנפרד, ואין סף כיסוי מאולץ שהוצג כעבר. PostgreSQL concurrency ו-E2E דפדפן נשארו תחומי הרחבה. Human Code Review עדיין נדרש. פריסה אוטומטית לא נעשתה.</p>
+<p>כיסוי מקומי של מודולים טעונים נשמר בנפרד. בדיקות תחרות ובדיקות אבטחה בדפדפן קיימות; E2E של האתר החי, Code Review אנושי והפעלת ייצור עדיין נדרשים. פריסה אוטומטית לא נעשתה.</p>
 <h2>20. תוצאות ודשבורד</h2>
-<p>בדיקות Node: 52 נכתבו/התגלו והורצו, 52 עברו, 0 נכשלו. אין skipped/cancelled בריצה זו. מקור: evidence/backend-tests.tap. זמן המדידה הוא זמן הריצה המקומית, ולא זמן ספרינט.</p>
-<p>כיסוי של מודולי Backend שנטענו: 91.35% שורות, 80.03% ענפים, 82.59% פונקציות. קבצים שלא נטענו כגון index.ts וכל ה-Frontend אינם נכללים במכנה. מסלול pg הורץ בנפרד ב-CI, ללא מדידת כיסוי למסלול זה. זו אינה הבטחת כיסוי end-to-end.</p>
-<p>TypeScript Backend עבר. Frontend TypeScript + Vite build עבר. npm audit בשרת ובלקוח דיווח 0 ו-0 ממצאי תלויות בהתאמה בנקודת הזמן הנוכחית. אין פירוש הדבר שכל המערכת נקייה מחולשות.</p>
-<p>בריצה הראשונה אחרי השינויים הראשונים היו 47/51 הצלחות וארבעה כשלי SMS שנבעו מהשפעת .env מקומי. לאחר בידוד env ותוספת רגרסיה לסיסמה רב-בתית התקבלו התוצאות הסופיות לעיל. לא הוסתרה ריצה כושלת ולא נשלחו הודעות אמת.</p>
-<p>הבדיקות החדשות: rollback/commit של החלפת נמענים; טווח תאריכים הפוך ושווה בשני endpoints; גבול bcrypt בבתים ביצירת ושינוי סיסמה. בדיקת דפדפן וסקירה אנושית ממתינות. בדיקת PostgreSQL ו-CI כבר עברו.</p>
-<h2>עדכון ראיה מרוחקת מאומתת - 26.12.2026</h2>
-<p>ריצת GitHub Actions עברה בשלושה jobs: verify, frontend, postgres. 52 בדיקות רגילות עברו ובנפרד בדיקת pg.Pool אחת עברה על PostgreSQL 17 מבודד. קבלת החלטה וסקירת אדם עדיין ממתינות. קישור: https://github.com/DaRKoX-ART/phishguard-backend/actions/runs/51963171319. Commit קוד: 775de07ce86d9da3879747ff8eac561952d3084e. Draft PR: https://github.com/DaRKoX-ART/phishguard-backend/pull/2. אין merge או deployment. תוצאות גולמיות ב-evidence/ci-51963171319.</p>
+<p>מקורות גולמיים: evidence/backend-tests.tap ו-evidence/ci-51969169603. נתוני הביצועים הם 52500 שורות, p50=184ms ו-p95=214ms ב-PostgreSQL מבודד; CSV כלל 52500 שורות. תוצאות אלו אינן בדיקת דוא״ל חיה או benchmark ייצור.</p>
 <h2>21. Working Increment</h2>
 <h2>מה מדגימים באמת</h2>
 <p>Increment מקומי: שמירה אטומית של campaign/recipients, תיקוני validation ובידוד הגדרות בדיקה. יכולות העובדים, ההדרכה והדוחות הן baseline קיים. אין לייחס את כל המערכת לספרינט חדש או לטעון שהתרחש ספרינט צוות מתועד.</p>
@@ -611,89 +637,81 @@
 <h2>מעקב מכאן ואילך</h2>
 <p>בקובץ sprint-tracking-template.csv מתעדים planned SP, agreed SP שנותרו, מועד התחלה/סיום ומצב יומי. Burndown נוצר רק אחרי נתונים מאושרים. בתום הספרינט משווים scope המקורי, עבודה שנוספה ומידת השלמת DoD, ומאשרים את המסקנה בצוות.</p>
 <h2>23. סקירת קוד וממצאים</h2>
-<h2>היקף ושיטה</h2>
-<p>נסקרו מבנה src של השרת והלקוח, מסלולי API, DB, authentication/authorization, mailer, tracking, AI, validation, error handling, מתזמן, דוחות, בדיקות ותצורת CI. הסקירה מבוססת קריאה וזרימות קריטיות, הרצת בדיקות, typecheck ו-build. אין זו בדיקת חדירה, אישור אבטחה או סקירה אנושית. קיימים קוד עבר ותיעוד היסטורי שאינם בסיס לגרסת הסקירה הנוכחית.</p>
-<h2>ממצאים עם מיקום</h2>
-<h3>CR01 - גבוהה</h3>
+<p>טיוטת AI של Codex. סקירה אנושית ואישור סטודנטים ממתינים. אין פריסה או שליחת הודעות אמת.</p>
+<h2>CR01 - גבוהה</h2>
 <p>מיקום: server/src/routes/campaigns.ts:87.</p>
-<p>בעיה: קמפיין ונמענים נשמרו בכמה פעולות ללא עסקה; כשל באמצע הותיר מצב חלקי.</p>
-<p>פתרון מומלץ: עסקה על client יחיד ו-FOR UPDATE בעדכון כדי לסדר edit מול launch.</p>
-<p>תיקון/מצב: תוקן מקומית.</p>
-<p>תוצאות: בדיקת rollback/commit חדשה; 52/52 עברו.</p>
-<h3>CR02 - בינונית</h3>
+<p>ממצא לפני התיקון: קמפיין ונמענים נשמרו בכמה פעולות ללא עסקה; כשל באמצע הותיר מצב חלקי.</p>
+<p>פתרון ומימוש: עסקה על client יחיד ו-FOR UPDATE בעדכון כדי לסדר edit מול launch.</p>
+<p>מצב: תוקן מקומית.</p>
+<p>ראיות ובדיקות: בדיקת rollback/commit חדשה; 52/52 עברו</p>
+<h2>CR02 - בינונית</h2>
 <p>מיקום: server/src/config.ts:5.</p>
-<p>בעיה: הבדיקות טענו .env מקומי, כולל דגל SMS ומפתחות ספק. בפועל גרמו לארבעה כשלים בריצה הראשונה.</p>
-<p>פתרון מומלץ: לא לטעון .env כאשר NODE_ENV=test; run-tests.mjs מפעיל את כל ה-workers במצב test ומסיר מפתחות ספק מה-env המורש.</p>
-<p>תיקון/מצב: תוקן מקומית ובענף סקירה.</p>
-<p>תוצאות: ריצה ראשונה 47/51; לאחר התיקונים 52/52, provider overrides נשמרו; גם static imports מבודדים.</p>
-<h3>CR03 - בינונית</h3>
+<p>ממצא לפני התיקון: הבדיקות טענו .env מקומי, כולל דגל SMS ומפתחות ספק. בפועל גרמו לארבעה כשלים בריצה הראשונה.</p>
+<p>פתרון ומימוש: לא לטעון .env כאשר NODE_ENV=test; run-tests.mjs מפעיל את כל ה-workers במצב test ומסיר מפתחות ספק מה-env המורש.</p>
+<p>מצב: תוקן מקומית ובענף סקירה.</p>
+<p>ראיות ובדיקות: ריצה ראשונה 47/51; לאחר התיקונים 52/52, provider overrides נשמרו; גם static imports מבודדים</p>
+<h2>CR03 - בינונית</h2>
 <p>מיקום: server/src/routes/auth.ts:10.</p>
-<p>בעיה: max(72) ספר תווים ולא בתים; סיסמה רב-בתית יכולה לחרוג מגבול bcrypt.</p>
-<p>פתרון מומלץ: לדחות סיסמה מעל 72 UTF-8 bytes לפני hashing בשינוי ויצירת משתמש.</p>
-<p>תיקון/מצב: תוקן מקומית.</p>
-<p>תוצאות: רגרסיה חדשה ל-37 אותיות עבריות: יצירה ושינוי מחזירים 400.</p>
-<h3>CR04 - נמוכה</h3>
+<p>ממצא לפני התיקון: max(72) ספר תווים ולא בתים; סיסמה רב-בתית יכולה לחרוג מגבול bcrypt.</p>
+<p>פתרון ומימוש: לדחות סיסמה מעל 72 UTF-8 bytes לפני hashing בשינוי ויצירת משתמש.</p>
+<p>מצב: תוקן מקומית.</p>
+<p>ראיות ובדיקות: רגרסיה חדשה ל-37 אותיות עבריות: יצירה ושינוי מחזירים 400</p>
+<h2>CR04 - נמוכה</h2>
 <p>מיקום: server/src/routes/reports.ts:16.</p>
-<p>בעיה: טווח תאריך הפוך החזיר דוח ריק במקום שגיאת קלט.</p>
-<p>פתרון מומלץ: refine משותף לשני endpoints.</p>
-<p>תיקון/מצב: תוקן מקומית.</p>
-<p>תוצאות: בדיקה חדשה: from&gt;to מחזיר 400; תאריך שווה מתקבל בדוח וב-CSV.</p>
-<h3>CR05 - גבוהה</h3>
+<p>ממצא לפני התיקון: טווח תאריך הפוך החזיר דוח ריק במקום שגיאת קלט.</p>
+<p>פתרון ומימוש: refine משותף לשני endpoints.</p>
+<p>מצב: תוקן מקומית.</p>
+<p>ראיות ובדיקות: בדיקה חדשה: from&gt;to מחזיר 400; תאריך שווה מתקבל בדוח וב-CSV</p>
+<h2>CR05 - גבוהה</h2>
 <p>מיקום: server/src/routes/auth.ts:29.</p>
-<p>בעיה: שינוי סיסמה אינו מבטל JWT שכבר הונפק עד 8 שעות.</p>
-<p>פתרון מומלץ: להוסיף session/token version ולעדכן אותו בשינוי סיסמה, או לתעד חלופה קצרה עם revoke.</p>
-<p>תיקון/מצב: תוקן בענף סקירה; לא נפרס.</p>
-<p>תוצאות: auth_version ב-DB וב-JWT; שינוי סיסמה מבטל את כל הטוקנים הישנים. שתי התחברויות ישנות נדחו, סיסמה ישנה נדחתה, התחברות חדשה ומשתמש אחר נשארו תקינים..</p>
-<h3>CR06 - גבוהה</h3>
-<p>מיקום: server/src/delivery.ts:7.</p>
-<p>בעיה: inFlight הוא בזיכרון בלבד; אין claim מתמשך או idempotency לכל משלוח. crash סביב קבלת ספק ו-DB עלול לאבד/לכפול.</p>
-<p>פתרון מומלץ: DB outbox ומפתח idempotency; לקבוע התנהגות ספק וכשל לפני פיתוח.</p>
-<p>תיקון/מצב: פתוח; T13/T14.</p>
-<p>תוצאות: בדיקות ספק מדומות קיימות; crash רב-instance לא מכוסה.</p>
-<h3>CR07 - בינונית</h3>
+<p>ממצא לפני התיקון: שינוי סיסמה אינו מבטל JWT שכבר הונפק עד 8 שעות.</p>
+<p>פתרון ומימוש: להוסיף session/token version ולעדכן אותו בשינוי סיסמה, או לתעד חלופה קצרה עם revoke.</p>
+<p>מצב: תוקן בענף סקירה; לא נפרס.</p>
+<p>ראיות ובדיקות: auth_version ב-DB וב-JWT; שינוי סיסמה מבטל את כל הטוקנים הישנים. שתי התחברויות ישנות נדחו, סיסמה ישנה נדחתה, התחברות חדשה ומשתמש אחר נשארו תקינים.</p>
+<h2>CR06 - גבוהה</h2>
+<p>מיקום: server/src/mailQueue.ts:44.</p>
+<p>ממצא לפני התיקון: inFlight הוא בזיכרון בלבד; אין claim מתמשך או idempotency לכל משלוח. crash סביב קבלת ספק ו-DB עלול לאבד/לכפול.</p>
+<p>פתרון ומימוש: DB outbox, snapshot משותף של HTML והקשר אישי קפוא, lease אטומי ו-idempotency. עד חמישה ניסיונות בתוך 23 שעות ל-Resend בלבד. SMTP לא ודאי עובר לבדיקה במקום resend אוטומטי.</p>
+<p>מצב: תוקן ונבדק בענף סקירה; לא נפרס.</p>
+<p>ראיות ובדיקות: בדיקות ריבוי workers, crash לאחר קבלת ספק, payload זהה ב-retry, מיצוי ניסיונות, expiry ו-reminder שבוטל אחרי click/bounce; גם שני workers ב-PostgreSQL אמיתי.</p>
+<h2>CR07 - בינונית</h2>
 <p>מיקום: server/src/routes/templates.ts:59.</p>
-<p>בעיה: עריכת תבנית המשויכת לקמפיין משנה תוכן עתידי/היסטורי דרך FK.</p>
-<p>פתרון מומלץ: snapshot immutable או copy-on-write; לבחור מדיניות מוצר.</p>
-<p>תיקון/מצב: תוקן בענף סקירה; לא נפרס.</p>
-<p>תוצאות: עריכת תבנית משויכת נחסמת ב-409 בתוך עסקה עם נעילה. נוסף כפתור שכפול; יצירה ועריכה של עותק חדש נבדקו..</p>
-<h3>CR08 - בינונית</h3>
-<p>מיקום: server/src/mailer.ts:96.</p>
-<p>בעיה: אין persistence של מזהה הודעה או webhook מסירה/כשל; sent_at הוא קבלה בלבד.</p>
-<p>פתרון מומלץ: שמירת provider id ואירועים חתומים תוך הבחנה בין accepted/delivered.</p>
-<p>תיקון/מצב: פתוח; T14.</p>
-<p>תוצאות: בדיקות קבלת ספק בלבד; מסירה אמיתית אינה חלק מריצת הבדיקות.</p>
-<h3>CR09 - בינונית</h3>
+<p>ממצא לפני התיקון: עריכת תבנית המשויכת לקמפיין משנה תוכן עתידי/היסטורי דרך FK.</p>
+<p>פתרון ומימוש: snapshot immutable או copy-on-write; לבחור מדיניות מוצר.</p>
+<p>מצב: תוקן בענף סקירה; לא נפרס.</p>
+<p>ראיות ובדיקות: עריכת תבנית משויכת נחסמת ב-409 בתוך עסקה עם נעילה. נוסף כפתור שכפול; יצירה ועריכה של עותק חדש נבדקו.</p>
+<h2>CR08 - בינונית</h2>
+<p>מיקום: server/src/routes/mailWebhook.ts:13.</p>
+<p>ממצא לפני התיקון: אין persistence של מזהה הודעה או webhook מסירה/כשל; sent_at הוא קבלה בלבד.</p>
+<p>פתרון ומימוש: מזהה ספק נשמר. Svix מאמת את הגוף הגולמי והזמן; אירועים עוברים dedup, מיון לפי זמן ו-reconciliation גם כשהם מגיעים לפני שמירת receipt. נשמר metadata בלבד.</p>
+<p>מצב: תוקן ונבדק; הפעלה אצל הספק ובייצור ממתינה.</p>
+<p>ראיות ובדיקות: זיוף וחתימה ישנה נדחו; delivered/bounced, replay ואירועים לא לפי הסדר נבדקו. הגדרת RESEND_WEBHOOK_SECRET ואירוע אמיתי עדיין לא בוצעו בייצור.</p>
+<h2>CR09 - בינונית</h2>
 <p>מיקום: server/src/schema.sql:68.</p>
-<p>בעיה: מחיקת עובד מסירה recipients ויכולה לשנות דוחות היסטוריים.</p>
-<p>פתרון מומלץ: להחליט soft delete או מדיניות מחיקה והצגת השפעה למנהל.</p>
-<p>תיקון/מצב: תוקן בענף סקירה; לא נפרס.</p>
-<p>תוצאות: FK עם RESTRICT מגן על recipients. מחיקה בשימוש מחזירה 409 והעובד נשמר; עובד ללא היסטוריה ניתן למחיקה..</p>
-<h3>CR10 - בינונית</h3>
-<p>מיקום: web/src/api.ts:5.</p>
-<p>בעיה: Bearer ב-sessionStorage חשוף לקוד same-origin במקרה XSS; אין HttpOnly session.</p>
-<p>פתרון מומלץ: לסקור CSP וכל render HTML; לשקול cookie HttpOnly יחד עם CSRF לפי דרישות.</p>
-<p>תיקון/מצב: מגבלת ארכיטקטורה; אין ניצול מוכח.</p>
-<p>תוצאות: sanitization ו-sandbox קיימים; בדיקת דפדפן אנושית נדרשת.</p>
-<h3>CR11 - בינונית</h3>
-<p>מיקום: server/src/db.ts:18.</p>
-<p>בעיה: נוספה בדיקת pg.Pool ב-CI, אך אין עדיין מבחן תחרות מקבילי מלא ל-edit מול launch.</p>
-<p>פתרון מומלץ: להוסיף מבחן concurrency מבוקר ל-row locks, לצד בדיקת rollback/commit הקיימת.</p>
-<p>תיקון/מצב: צומצם; בדיקות תחרות נותרו פתוחות.</p>
-<p>תוצאות: בדיקת PostgreSQL אמיתית עברה ב-CI מבודד ב-26.12.2026; אין נתוני ייצור.</p>
-<h3>CR12 - נמוכה</h3>
-<p>מיקום: server/src/routes/reports.ts:76.</p>
-<p>בעיה: אגרגציות מקבילות ועומס נתונים אינם מוגבלים/מדופדפים לדוחות גדולים.</p>
-<p>פתרון מומלץ: למדוד עומס קודם; pagination/index לפי query plan אם נדרש.</p>
-<p>תיקון/מצב: שיפור מדוד מוצע.</p>
-<p>תוצאות: אין benchmark ייצור; לא נטען שיש כרגע תקלה בביצועים.</p>
-<h2>הערכה רוחבית</h2>
-<p>הפרדת routes, adapters ו-render מאפשרת בדיקות אינטגרציה עם ספקים מדומים. SQL משתמש בפרמטרים, Zod בודק קלט, תפקיד המשתמש נבדק בשרת, סודות אינם חוזרים מ-readiness, ו-HTML מסונן. מנגד, אין מודל חברות, תור עמיד, admin audit trail מלא, מדיניות שימור, בדיקות דפדפן אוטומטיות או reset/MFA. אלו פערים לפי היקף המוצר, ולא תכונות שהסקירה המציאה כממומשות.</p>
-<p>הרחבת עסקה מקומית שומרת על הקוד הקיים ועל הנתונים ואינה דורשת migration. ב-PostgreSQL נעשה שימוש באותו pool client ל-BEGIN, query, COMMIT/ROLLBACK ושחרור ב-finally. ב-PGlite נעשה שימוש ב-transaction מובנה. עידכון campaign נועל את שורת הקמפיין לפני בדיקת מצב ושינוי recipients. זה אינו פותר idempotency של ספק דוא״ל.</p>
-<h2>מגבלות ותנאי שחרור</h2>
-<p>כל התיקונים בענף סקירה מבודד, ולא נפרסו אוטומטית. נדרשת סקירה אנושית לפני שילוב; CI ואימות PostgreSQL adapter עברו בנפרד. ממצאים פתוחים הם סיכוני release, לא באגים שתוקנו. טבלת החומרה אינה סיווג CVSS. לא שונו נתוני קמפיינים או תבניות ייצור ולא נשלחה הודעה אמיתית במסגרת העבודה.</p>
-<h2>עדכון ראיה מרוחקת מאומתת - 26.12.2026</h2>
-<p>ריצת GitHub Actions עברה בשלושה jobs: verify, frontend, postgres. 52 בדיקות רגילות עברו ובנפרד בדיקת pg.Pool אחת עברה על PostgreSQL 17 מבודד. קבלת החלטה וסקירת אדם עדיין ממתינות. קישור: https://github.com/DaRKoX-ART/phishguard-backend/actions/runs/51963171319. Commit קוד: 775de07ce86d9da3879747ff8eac561952d3084e. Draft PR: https://github.com/DaRKoX-ART/phishguard-backend/pull/2. אין merge או deployment. תוצאות גולמיות ב-evidence/ci-51963171319.</p>
-<p>מקור גבול bcrypt: https://github.com/dcodeIO/bcrypt.js#security-considerations . ה-library מגביל קלט ל-72 בתים, ולכן בוצע אימות UTF-8 ולא מספר תווים בלבד.</p>
+<p>ממצא לפני התיקון: מחיקת עובד מסירה recipients ויכולה לשנות דוחות היסטוריים.</p>
+<p>פתרון ומימוש: להחליט soft delete או מדיניות מחיקה והצגת השפעה למנהל.</p>
+<p>מצב: תוקן בענף סקירה; לא נפרס.</p>
+<p>ראיות ובדיקות: FK עם RESTRICT מגן על recipients. מחיקה בשימוש מחזירה 409 והעובד נשמר; עובד ללא היסטוריה ניתן למחיקה.</p>
+<h2>CR10 - בינונית</h2>
+<p>מיקום: web/src/api.ts:8.</p>
+<p>ממצא לפני התיקון: Bearer ב-sessionStorage חשוף לקוד same-origin במקרה XSS; אין HttpOnly session.</p>
+<p>פתרון ומימוש: Bearer בזיכרון בלבד, ניקוי token ישן מה-storage, תוקף ומקסימום גיל 30 דקות. CSP ב-Apache וב-meta ייצור, DOMPurify בעורך ו-sandbox ב-preview. נבחרה חלופה שאינה תלויה ב-third-party cookies בין Hostinger ל-Render.</p>
+<p>מצב: תוקן ונבדק בענף סקירה; סיכון runtime XSS אינו מתאפס.</p>
+<p>ראיות ובדיקות: שלוש בדיקות Chromium עברו: חסימת script/event handler/connect חיצוני, ניקוי storage ויציאה ברענון, HTML עריך עם לוגו/placeholders וללא רכיבים פעילים. אין טענה שנוספה עוגיית HttpOnly או שכל XSS אפשרי נשלל.</p>
+<h2>CR11 - בינונית</h2>
+<p>מיקום: server/test/postgres.integration.ts:61.</p>
+<p>ממצא לפני התיקון: נוספה בדיקת pg.Pool ב-CI, אך אין עדיין מבחן תחרות מקבילי מלא ל-edit מול launch.</p>
+<p>פתרון ומימוש: בדיקות מכוונות של נעילות row: edit לפני launch, launch לפני בקשת PUT אמיתית, launch כפול ו-lease של שני workers.</p>
+<p>מצב: תוקן ונבדק ב-PostgreSQL 17 מבודד.</p>
+<p>ראיות ובדיקות: חמש בדיקות PostgreSQL כולל suite עברו ב-CI; token לא הוחלף אחרי launch ולא נשלחה אותה משימה פעמיים.</p>
+<h2>CR12 - נמוכה</h2>
+<p>מיקום: server/src/routes/reports.ts:45.</p>
+<p>ממצא לפני התיקון: אגרגציות מקבילות ועומס נתונים אינם מוגבלים/מדופדפים לדוחות גדולים.</p>
+<p>פתרון ומימוש: סיכון ומגמות מחושבים ב-SQL. עד 200 קבוצות ו-365 ימים, עם אזהרת truncation; totals נשארים מלאים. CSV זורם בעמודי 500 עם backpressure ו-snapshot, ועד 100,000 שורות לפני דרישת סינון. נוספו indexes ו-timeout.</p>
+<p>מצב: תוקן ונמדד; אין SLA ייצור.</p>
+<p>ראיות ובדיקות: 52,500 שורות סינתטיות על PostgreSQL: p50 184ms, p95 214ms בחמש ריצות. CSV מלא ללא כפילויות/חסרים. אלה נתוני CI מבודד, לא התחייבות לביצועי Neon/Render.</p>
+<h2>גבול המסקנה</h2>
+<p>כל 12 ממצאי הסקירה קיבלו טיפול בענף המועמד. אין פירוש הדבר שאין חולשות אחרות. לא הושלמו סקירת אדם, פריסה, התקנת secret ל-webhook, בדיקת מסירה אמיתית או SLA. SMTP לא ודאי עוצר לבדיקה. SMS כבוי ומחוץ ל-MVP. מקור CI: https://github.com/DaRKoX-ART/phishguard-backend/actions/runs/51969169603.</p>
 <h2>24. מסקנות וקישורים</h2>
 <h2>מה מכיל התיק</h2>
 <p>תיק מבוסס קוד קיים ו-PDF המשימה הרשמי. המסמכים בעברית הם טיוטות AI לעריכה ואישור, והמקורות נשמרו בנפרד. אין נתוני סקר או מפגשי צוות מומצאים. המסלול המוצע הוא MVP לארגון יחיד עם דוא״ל, ותוכנית של שלושה ספרינטי השלמה. אין פריסה אוטומטית במסגרת העבודה.</p>
@@ -712,6 +730,7 @@
 <h2>מסקנה</h2>
 <p>קיימת תוכנה שמדגימה ניהול תרגול, למידה ודוחות. נוספו תיקוני איכות מקומיים שנבדקו. התיק אינו אישור שהמוצר מוכן לכל חברה או שכל חובות ההשתתפות האנושית הושלמו. הקבלה הסופית דורשת החלטות, משוב וסקירה אמיתיים של הסטודנטים.</p>
 <h2>25. נספח גילוי נאות AI</h2>
+<p>טיוטת AI שהכין OpenAI Codex לביקורת הסטודנטים. המלצות, אומדנים וחלוקת תפקידים אינם החלטות צוות מאושרות. תאריך הכנה: 26.12.2026.</p>
 <p>זהו גילוי נאות של העבודה הנוכחית ב-Codex ושל גבולות המידע על עבודה קודמת. אין טענה ש״לא השתמשנו ב-AI״. החלטת קבלה/דחייה אנושית נשארת לא מלאה עד שהצוות ממלא אותה. טבלת PDF הרשמית דורשת גם מה דחיתם ולמה, ולכן שדות אלה אינם מומצאים.</p>
 <table>
 <tr><td>כלי</td><td>שלב</td><td>מטרה</td><td>מיקום</td><td>מה הוצע/נוצר</td><td>מה הצוות דחה/שינה</td><td>למה</td><td>מצב סקירה</td></tr>
@@ -730,6 +749,8 @@
 <h2>עדכון ראיה מרוחקת מאומתת - 26.12.2026</h2>
 <p>ריצת GitHub Actions עברה בשלושה jobs: verify, frontend, postgres. 52 בדיקות רגילות עברו ובנפרד בדיקת pg.Pool אחת עברה על PostgreSQL 17 מבודד. קבלת החלטה וסקירת אדם עדיין ממתינות. קישור: https://github.com/DaRKoX-ART/phishguard-backend/actions/runs/51963171319. Commit קוד: 775de07ce86d9da3879747ff8eac561952d3084e. Draft PR: https://github.com/DaRKoX-ART/phishguard-backend/pull/2. אין merge או deployment. תוצאות גולמיות ב-evidence/ci-51963171319.</p>
 <p>עדכון מימוש: 32 ישויות נוצרו ואומתו ב-GitHub Issues עם sub-issues ו-Milestones. הקישורים ב-product-backlog.csv וב-management-board.md. כל מצב open וכל הסכמת צוות ממתינה.</p>
+<h2>השלמת חמשת הממצאים בעזרת Codex</h2>
+<p>Codex מימש outbox וחתימות בעזרת ספריית Svix קיימת, token בזיכרון ו-CSP/DOMPurify, בדיקות תחרות ו-SQL aggregation/CSV streaming. ההחלטה לא לבצע SMTP retry לא ודאי ולא להשתמש ב-third-party cookies מתועדת כחלופה הנדסית. נפסלה הבטחה ל-exactly-once מעבר לחלון הספק ול-100% אבטחה. הבדיקות אוטומטיות; אין לייחס אותן ל-Code Review אנושי. כל בחירת הסטודנטים עדיין פתוחה.</p>
 <h2>26. נספח מקורות וטיוטות אנושיות</h2>
 <p>קובצי המקור נשמרו ללא שינוי בתיקיית originals. שתי גרסאות ה-PDF הרשמיות שהמשתמש צירף זהות ברמת SHA-256: 42da4fc0a1c1d0d0ddf102a5c1c7c3c1335ae65f7736e64d5c542b69a79eaf2f. כל ארבעת העמודים נקראו ונבדקו חזותית.</p>
 <p>במסמך הפרויקט הקיים מופיעים מוחמד דרויש ודיאנה חבוס כמגישים, ורגא שאמא כמנחה. במסמך יש מטרות, RF-01-RF-10, תיאורי Admin/HR/Employee, שלושה Use Cases ו-MVP קודם. אלה חומרי מקור קיימים; אין ראיה שמאפשרת לסווג אותם בוודאות כטיוטה אנושית שנכתבה לפני AI. קובץ build_deck.py קיים גם הוא, ולכן עצם קיום מצגת אינו הוכחת כתיבה עצמאית.</p>
@@ -744,6 +765,7 @@
 <tr><td>המשימה_המרכזת_הנדסת_תוכנה (2).pdf</td><td>42da4fc0a1c1d0d0ddf102a5c1c7c3c1335ae65f7736e64d5c542b69a79eaf2f</td><td>מסמך מקור שסופק / נמצא; זהות הכותב ואופן הכתיבה לא אומתו</td></tr>
 </table>
 <h2>27. עקיבות הדרישות ואישור סטודנטים</h2>
+<p>טיוטת AI שהכין OpenAI Codex לביקורת הסטודנטים. המלצות, אומדנים וחלוקת תפקידים אינם החלטות צוות מאושרות. תאריך הכנה: 26.12.2026.</p>
 <p>כל הכתיבה, הטבלאות והנימוקים כבר הוכנו. הסטודנטים צריכים לקבל החלטות אמיתיות, לא להעתיק חתימות. לפי PDF הרשמי, עמודים 1-3, בחירת MVP, אומדנים, חלוקת עבודה, החלטות ארכיטקטורה ושלושת הסיכונים הם אחריותם. עמוד 1 מחייב Code Review אנושי; עמוד 2 מחייב טיוטה ראשונה לפני AI וסקר אמיתי; עמוד 3 מחייב Poker ותובנה מהכיתה. אלו הסיבות היחידות להשארת שדות אנושיים.</p>
 <p>מאשרים: מוחמד ______; דיאנה ______; תאריך ______. פרטי תפקידים ושמות דורשים אישור מול מסמך המקור.</p>
 <h2>D01 - המלצה</h2>
@@ -817,9 +839,9 @@
 <p>החלטת הסטודנטים: מאושר / מאושר בשינוי / נדחה / טרם נדון.</p>
 <p>נימוק עצמאי ושינוי שבחרנו ______. מאשרים ______. תאריך ______.</p>
 <h2>D11 - המלצה</h2>
-<p>לדרוש outbox/idempotency לפני היקף שליחה ארגוני.</p>
+<p>לסקור ולאשר את ה-outbox/idempotency שמומש לפני שימוש ארגוני.</p>
 <p>ראיות: CR06/CR08; T13/T14.</p>
-<p>נימוק: תור בזיכרון אינו מספיק לעבודה רב-instance.</p>
+<p>נימוק: התור הקבוע נבדק, כולל שני workers, אך יש לאשר תקרת retry של חמישה ניסיונות/23 שעות והעברת SMTP לא ודאי ל-review, ולבדוק הפעלה אמיתית בייצור.</p>
 <p>חלופה: להגביל MVP להיקף מורשה קטן ולתעד מגבלה.</p>
 <p>החלטת הסטודנטים: מאושר / מאושר בשינוי / נדחה / טרם נדון.</p>
 <p>נימוק עצמאי ושינוי שבחרנו ______. מאשרים ______. תאריך ______.</p>
@@ -908,18 +930,18 @@
 <h2>כל ממצאי הסקירה והטיפול</h2>
 <table>
 <tr><td>ID ומיקום</td><td>בעיה וחומרה</td><td>טיפול ובדיקה</td><td>אישור אנושי</td></tr>
-<tr><td>CR01: server/src/routes/campaigns.ts:87</td><td>גבוהה: קמפיין ונמענים נשמרו בכמה פעולות ללא עסקה; כשל באמצע הותיר מצב חלקי.</td><td>תוקן מקומית; בדיקת rollback/commit חדשה; 52/52 עברו</td><td>______</td></tr>
-<tr><td>CR02: server/src/config.ts:5</td><td>בינונית: הבדיקות טענו .env מקומי, כולל דגל SMS ומפתחות ספק. בפועל גרמו לארבעה כשלים בריצה הראשונה.</td><td>תוקן מקומית ובענף סקירה; ריצה ראשונה 47/51; לאחר התיקונים 52/52, provider overrides נשמרו; גם static imports מבודדים</td><td>______</td></tr>
-<tr><td>CR03: server/src/routes/auth.ts:10</td><td>בינונית: max(72) ספר תווים ולא בתים; סיסמה רב-בתית יכולה לחרוג מגבול bcrypt.</td><td>תוקן מקומית; רגרסיה חדשה ל-37 אותיות עבריות: יצירה ושינוי מחזירים 400</td><td>______</td></tr>
-<tr><td>CR04: server/src/routes/reports.ts:16</td><td>נמוכה: טווח תאריך הפוך החזיר דוח ריק במקום שגיאת קלט.</td><td>תוקן מקומית; בדיקה חדשה: from&gt;to מחזיר 400; תאריך שווה מתקבל בדוח וב-CSV</td><td>______</td></tr>
-<tr><td>CR05: server/src/routes/auth.ts:29</td><td>גבוהה: שינוי סיסמה אינו מבטל JWT שכבר הונפק עד 8 שעות.</td><td>תוקן בענף סקירה; לא נפרס; auth_version ב-DB וב-JWT; שינוי סיסמה מבטל את כל הטוקנים הישנים. שתי התחברויות ישנות נדחו, סיסמה ישנה נדחתה, התחברות חדשה ומשתמש אחר נשארו תקינים.</td><td>______</td></tr>
-<tr><td>CR06: server/src/delivery.ts:7</td><td>גבוהה: inFlight הוא בזיכרון בלבד; אין claim מתמשך או idempotency לכל משלוח. crash סביב קבלת ספק ו-DB עלול לאבד/לכפול.</td><td>פתוח; T13/T14; בדיקות ספק מדומות קיימות; crash רב-instance לא מכוסה</td><td>______</td></tr>
-<tr><td>CR07: server/src/routes/templates.ts:59</td><td>בינונית: עריכת תבנית המשויכת לקמפיין משנה תוכן עתידי/היסטורי דרך FK.</td><td>תוקן בענף סקירה; לא נפרס; עריכת תבנית משויכת נחסמת ב-409 בתוך עסקה עם נעילה. נוסף כפתור שכפול; יצירה ועריכה של עותק חדש נבדקו.</td><td>______</td></tr>
-<tr><td>CR08: server/src/mailer.ts:96</td><td>בינונית: אין persistence של מזהה הודעה או webhook מסירה/כשל; sent_at הוא קבלה בלבד.</td><td>פתוח; T14; בדיקות קבלת ספק בלבד; מסירה אמיתית אינה חלק מריצת הבדיקות</td><td>______</td></tr>
-<tr><td>CR09: server/src/schema.sql:68</td><td>בינונית: מחיקת עובד מסירה recipients ויכולה לשנות דוחות היסטוריים.</td><td>תוקן בענף סקירה; לא נפרס; FK עם RESTRICT מגן על recipients. מחיקה בשימוש מחזירה 409 והעובד נשמר; עובד ללא היסטוריה ניתן למחיקה.</td><td>______</td></tr>
-<tr><td>CR10: web/src/api.ts:5</td><td>בינונית: Bearer ב-sessionStorage חשוף לקוד same-origin במקרה XSS; אין HttpOnly session.</td><td>מגבלת ארכיטקטורה; אין ניצול מוכח; sanitization ו-sandbox קיימים; בדיקת דפדפן אנושית נדרשת</td><td>______</td></tr>
-<tr><td>CR11: server/src/db.ts:18</td><td>בינונית: נוספה בדיקת pg.Pool ב-CI, אך אין עדיין מבחן תחרות מקבילי מלא ל-edit מול launch.</td><td>צומצם; בדיקות תחרות נותרו פתוחות; בדיקת PostgreSQL אמיתית עברה ב-CI מבודד ב-26.12.2026; אין נתוני ייצור</td><td>______</td></tr>
-<tr><td>CR12: server/src/routes/reports.ts:76</td><td>נמוכה: אגרגציות מקבילות ועומס נתונים אינם מוגבלים/מדופדפים לדוחות גדולים.</td><td>שיפור מדוד מוצע; אין benchmark ייצור; לא נטען שיש כרגע תקלה בביצועים</td><td>______</td></tr>
+<tr><td>CR01: server/src/routes/campaigns.ts:87</td><td>גבוהה: ממצא לפני תיקון - קמפיין ונמענים נשמרו בכמה פעולות ללא עסקה; כשל באמצע הותיר מצב חלקי.</td><td>תוקן מקומית; בדיקת rollback/commit חדשה; 52/52 עברו</td><td>______</td></tr>
+<tr><td>CR02: server/src/config.ts:5</td><td>בינונית: ממצא לפני תיקון - הבדיקות טענו .env מקומי, כולל דגל SMS ומפתחות ספק. בפועל גרמו לארבעה כשלים בריצה הראשונה.</td><td>תוקן מקומית ובענף סקירה; ריצה ראשונה 47/51; לאחר התיקונים 52/52, provider overrides נשמרו; גם static imports מבודדים</td><td>______</td></tr>
+<tr><td>CR03: server/src/routes/auth.ts:10</td><td>בינונית: ממצא לפני תיקון - max(72) ספר תווים ולא בתים; סיסמה רב-בתית יכולה לחרוג מגבול bcrypt.</td><td>תוקן מקומית; רגרסיה חדשה ל-37 אותיות עבריות: יצירה ושינוי מחזירים 400</td><td>______</td></tr>
+<tr><td>CR04: server/src/routes/reports.ts:16</td><td>נמוכה: ממצא לפני תיקון - טווח תאריך הפוך החזיר דוח ריק במקום שגיאת קלט.</td><td>תוקן מקומית; בדיקה חדשה: from&gt;to מחזיר 400; תאריך שווה מתקבל בדוח וב-CSV</td><td>______</td></tr>
+<tr><td>CR05: server/src/routes/auth.ts:29</td><td>גבוהה: ממצא לפני תיקון - שינוי סיסמה אינו מבטל JWT שכבר הונפק עד 8 שעות.</td><td>תוקן בענף סקירה; לא נפרס; auth_version ב-DB וב-JWT; שינוי סיסמה מבטל את כל הטוקנים הישנים. שתי התחברויות ישנות נדחו, סיסמה ישנה נדחתה, התחברות חדשה ומשתמש אחר נשארו תקינים.</td><td>______</td></tr>
+<tr><td>CR06: server/src/mailQueue.ts:44</td><td>גבוהה: ממצא לפני תיקון - inFlight הוא בזיכרון בלבד; אין claim מתמשך או idempotency לכל משלוח. crash סביב קבלת ספק ו-DB עלול לאבד/לכפול.</td><td>תוקן ונבדק בענף סקירה; לא נפרס; בדיקות ריבוי workers, crash לאחר קבלת ספק, payload זהה ב-retry, מיצוי ניסיונות, expiry ו-reminder שבוטל אחרי click/bounce; גם שני workers ב-PostgreSQL אמיתי.</td><td>______</td></tr>
+<tr><td>CR07: server/src/routes/templates.ts:59</td><td>בינונית: ממצא לפני תיקון - עריכת תבנית המשויכת לקמפיין משנה תוכן עתידי/היסטורי דרך FK.</td><td>תוקן בענף סקירה; לא נפרס; עריכת תבנית משויכת נחסמת ב-409 בתוך עסקה עם נעילה. נוסף כפתור שכפול; יצירה ועריכה של עותק חדש נבדקו.</td><td>______</td></tr>
+<tr><td>CR08: server/src/routes/mailWebhook.ts:13</td><td>בינונית: ממצא לפני תיקון - אין persistence של מזהה הודעה או webhook מסירה/כשל; sent_at הוא קבלה בלבד.</td><td>תוקן ונבדק; הפעלה אצל הספק ובייצור ממתינה; זיוף וחתימה ישנה נדחו; delivered/bounced, replay ואירועים לא לפי הסדר נבדקו. הגדרת RESEND_WEBHOOK_SECRET ואירוע אמיתי עדיין לא בוצעו בייצור.</td><td>______</td></tr>
+<tr><td>CR09: server/src/schema.sql:68</td><td>בינונית: ממצא לפני תיקון - מחיקת עובד מסירה recipients ויכולה לשנות דוחות היסטוריים.</td><td>תוקן בענף סקירה; לא נפרס; FK עם RESTRICT מגן על recipients. מחיקה בשימוש מחזירה 409 והעובד נשמר; עובד ללא היסטוריה ניתן למחיקה.</td><td>______</td></tr>
+<tr><td>CR10: web/src/api.ts:8</td><td>בינונית: ממצא לפני תיקון - Bearer ב-sessionStorage חשוף לקוד same-origin במקרה XSS; אין HttpOnly session.</td><td>תוקן ונבדק בענף סקירה; סיכון runtime XSS אינו מתאפס; שלוש בדיקות Chromium עברו: חסימת script/event handler/connect חיצוני, ניקוי storage ויציאה ברענון, HTML עריך עם לוגו/placeholders וללא רכיבים פעילים. אין טענה שנוספה עוגיית HttpOnly או שכל XSS אפשרי נשלל.</td><td>______</td></tr>
+<tr><td>CR11: server/test/postgres.integration.ts:61</td><td>בינונית: ממצא לפני תיקון - נוספה בדיקת pg.Pool ב-CI, אך אין עדיין מבחן תחרות מקבילי מלא ל-edit מול launch.</td><td>תוקן ונבדק ב-PostgreSQL 17 מבודד; חמש בדיקות PostgreSQL כולל suite עברו ב-CI; token לא הוחלף אחרי launch ולא נשלחה אותה משימה פעמיים.</td><td>______</td></tr>
+<tr><td>CR12: server/src/routes/reports.ts:45</td><td>נמוכה: ממצא לפני תיקון - אגרגציות מקבילות ועומס נתונים אינם מוגבלים/מדופדפים לדוחות גדולים.</td><td>תוקן ונמדד; אין SLA ייצור; 52,500 שורות סינתטיות על PostgreSQL: p50 184ms, p95 214ms בחמש ריצות. CSV מלא ללא כפילויות/חסרים. אלה נתוני CI מבודד, לא התחייבות לביצועי Neon/Render.</td><td>______</td></tr>
 </table>
 <p>הנימוק והחלופות לכל הכרעה D01-D14 מופיעים לעיל. לקבלת החלטה שונה על אומדן, משימה או ממצא: ציינו ID ______; חלופה ______; נימוק ______; מאשרים ותאריך ______.</p>
 <p>עדכון מימוש: 32 ישויות נוצרו ואומתו ב-GitHub Issues עם sub-issues ו-Milestones. הקישורים ב-product-backlog.csv וב-management-board.md. כל מצב open וכל הסכמת צוות ממתינה.</p></main></html>

@@ -15,7 +15,7 @@
 			<text x="35.324" y="150" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,300) scale(1,-1)">Hostinger / browser</text>
 			<rect x="180" y="140" width="140" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
 			<text x="236.94" y="178.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,356) scale(1,-1)">api.ts</text>
-			<text x="207.428" y="150" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,300) scale(1,-1)">HTTP + sessionStorage</text>
+			<text x="200.988" y="150" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,300) scale(1,-1)">HTTP + memory-only token</text>
 			<rect x="355" y="140" width="140" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
 			<text x="388.875" y="178.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,356) scale(1,-1)">Express routes</text>
 			<text x="405.764" y="150" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,300) scale(1,-1)">auth + Zod</text>

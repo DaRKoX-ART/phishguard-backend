@@ -20,11 +20,11 @@
 			<text x="402.77" y="188.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,376) scale(1,-1)">Database</text>
 			<text x="391.544" y="160" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,320) scale(1,-1)">Current user + role</text>
 			<rect x="175" y="30" width="145" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="208.6" y="70.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,141) scale(1,-1)">JWT: HS256 / 8h</text>
-			<text x="197.92000000000002" y="40" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,80) scale(1,-1)">Returned to sessionStorage</text>
+			<text x="204.43" y="70.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,141) scale(1,-1)">JWT: HS256 / 30m</text>
+			<text x="194.148" y="40" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,80) scale(1,-1)">Memory only; reload signs out</text>
 			<rect x="355" y="30" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
 			<text x="383.875" y="70.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,141) scale(1,-1)">Each API request</text>
-			<text x="381.988" y="40" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,80) scale(1,-1)">Verify JWT + reload role</text>
+			<text x="378.092" y="40" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,80) scale(1,-1)">JWT + role + auth_version</text>
 			<path d="M 140,180 L 175,180 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
 			<polygon points="175 180, 169 183, 169 177" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
 			<path d="M 320,180 L 355,180 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>

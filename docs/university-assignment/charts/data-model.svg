@@ -2,48 +2,75 @@
 <!DOCTYPE svg
   PUBLIC '-//W3C//DTD SVG 1.0//EN'
   'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
-<svg width="495.27559055118115" height="300" preserveAspectRatio="xMinYMin meet" viewBox="0 0 495 300" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="495.27559055118115" height="480" preserveAspectRatio="xMinYMin meet" viewBox="0 0 495 480" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
 	<title>...</title>
 	<desc>...</desc>
 	<clipPath id="clip">
-		<rect x="0" y="0" width="495.27559055118115" height="300"/>
+		<rect x="0" y="0" width="495.27559055118115" height="480"/>
 	</clipPath>
-	<g id="group" transform="scale(1,-1) translate(0,-300)" style="clip-path: url(#clip)">
+	<g id="group" transform="scale(1,-1) translate(0,-480)" style="clip-path: url(#clip)">
 		<g transform="">
-			<rect x="5" y="210" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="57.775" y="250.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,501) scale(1,-1)">USERS</text>
-			<text x="20.979999999999997" y="220" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,440) scale(1,-1)">id, email, role, password_hash</text>
-			<rect x="185" y="210" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="224.72" y="250.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,501) scale(1,-1)">TEMPLATES</text>
-			<text x="200.528" y="220" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,440) scale(1,-1)">scenario, language, body_html</text>
-			<rect x="355" y="210" width="135" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="391.38" y="250.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,501) scale(1,-1)">EMPLOYEES</text>
-			<text x="378.26" y="220" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,440) scale(1,-1)">name, email, department</text>
-			<rect x="185" y="100" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="224.445" y="140.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,281) scale(1,-1)">CAMPAIGNS</text>
-			<text x="205.424" y="110" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,220) scale(1,-1)">template_id, status, delivery</text>
-			<rect x="355" y="0" width="135" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="392.495" y="40.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,81) scale(1,-1)">RECIPIENTS</text>
-			<text x="379.148" y="10" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,20) scale(1,-1)">token, event timestamps</text>
-			<rect x="5" y="100" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
-			<text x="44.44" y="140.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,281) scale(1,-1)">AI_ACTIVITY</text>
-			<text x="34.76" y="110" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,220) scale(1,-1)">user_id, task, outcome</text>
-			<path d="M 75,210 L 75,165 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
-			<polygon points="75 165, 72 171, 78 171" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
-			<text x="79.0" y="192.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,385) scale(1,-1)">1:N</text>
-			<path d="M 255,210 L 255,165 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
-			<polygon points="255 165, 252 171, 258 171" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
-			<text x="259.0" y="192.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,385) scale(1,-1)">1:N</text>
-			<path d="M 325,120 L 380,65 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
-			<polygon points="380 65, 377 71, 383 71" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
-			<text x="356.5" y="97.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,195) scale(1,-1)">1:N</text>
-			<path d="M 423,210 L 423,65 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
-			<polygon points="423 65, 420 71, 426 71" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
-			<text x="427.0" y="142.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,285) scale(1,-1)">1:N</text>
-			<path d="M 325,240 L 340,240 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
-			<path d="M 340,240 L 340,30 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
-			<path d="M 340,30 L 355,30 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
-			<polygon points="355 30, 349 33, 349 27" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<g transform=" matrix(1,0,0,1,0,180)">
+				<rect x="5" y="210" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+				<text x="57.775" y="250.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,501) scale(1,-1)">USERS</text>
+				<text x="20.979999999999997" y="220" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,440) scale(1,-1)">id, email, role, password_hash</text>
+				<rect x="185" y="210" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+				<text x="224.72" y="250.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,501) scale(1,-1)">TEMPLATES</text>
+				<text x="200.528" y="220" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,440) scale(1,-1)">scenario, language, body_html</text>
+				<rect x="355" y="210" width="135" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+				<text x="391.38" y="250.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,501) scale(1,-1)">EMPLOYEES</text>
+				<text x="378.26" y="220" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,440) scale(1,-1)">name, email, department</text>
+				<rect x="185" y="100" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+				<text x="224.445" y="140.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,281) scale(1,-1)">CAMPAIGNS</text>
+				<text x="205.424" y="110" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,220) scale(1,-1)">template_id, status, delivery</text>
+				<rect x="355" y="0" width="135" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+				<text x="392.495" y="40.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,81) scale(1,-1)">RECIPIENTS</text>
+				<text x="379.148" y="10" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,20) scale(1,-1)">token, event timestamps</text>
+				<rect x="5" y="100" width="140" height="65" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+				<text x="44.44" y="140.5" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,281) scale(1,-1)">AI_ACTIVITY</text>
+				<text x="34.76" y="110" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,220) scale(1,-1)">user_id, task, outcome</text>
+				<path d="M 75,210 L 75,165 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+				<polygon points="75 165, 72 171, 78 171" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+				<text x="79.0" y="192.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,385) scale(1,-1)">1:N</text>
+				<path d="M 255,210 L 255,165 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+				<polygon points="255 165, 252 171, 258 171" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+				<text x="259.0" y="192.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,385) scale(1,-1)">1:N</text>
+				<path d="M 325,120 L 380,65 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+				<polygon points="380 65, 377 71, 383 71" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+				<text x="356.5" y="97.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,195) scale(1,-1)">1:N</text>
+				<path d="M 423,210 L 423,65 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+				<polygon points="423 65, 420 71, 426 71" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+				<text x="427.0" y="142.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,285) scale(1,-1)">1:N</text>
+			</g>
+			<path d="M 325,420 L 340,420 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 340,420 L 340,210 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 340,210 L 355,210 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="355 210, 349 213, 349 207" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<rect x="5" y="20" width="140" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<text x="35.835" y="58.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,116) scale(1,-1)">MAIL_CONTENT</text>
+			<text x="21.652" y="30" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,60) scale(1,-1)">Frozen HTML / sender / URLs</text>
+			<rect x="185" y="20" width="140" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<text x="226.385" y="58.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,116) scale(1,-1)">MAIL_JOBS</text>
+			<text x="210.088" y="30" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,60) scale(1,-1)">Lease / attempts / receipt</text>
+			<rect x="355" y="20" width="135" height="60" rx="9" ry="0" style="stroke: rgb(68%,74%,81%); stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,97%); fill-rule: evenodd;"/>
+			<text x="387.495" y="58.0" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(9%,13%,23%); stroke:none;" transform="translate(0,116) scale(1,-1)">MAIL_EVENTS</text>
+			<text x="372.916" y="30" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,60) scale(1,-1)">Signed event metadata only</text>
+			<path d="M 145,50 L 185,50 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="185 50, 179 53, 179 47" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<text x="169.0" y="55.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(35%,40%,48%); stroke:none;" transform="translate(0,110) scale(1,-1)">1:N</text>
+			<path d="M 255,280 L 255,140 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 255,140 L 75,140 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 423,180 L 423,110 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 423,110 L 255,110 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 185,420 L 160,420 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 160,420 L 160,100 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 160,100 L 75,100 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 75,140 L 75,80 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="75 80, 72 86, 78 86" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<path d="M 255,110 L 255,80 Z" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<polygon points="255 80, 252 86, 258 86" style="stroke: rgb(14%,24%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,24%,40%); fill-rule: evenodd;"/>
+			<path d="M 325,50 L 355,50 Z" style="stroke: rgb(7%,54%,58%); stroke-linecap: butt; stroke-width: 1; stroke-dasharray: 3, 3;"/>
+			<text x="134.04179527559057" y="4" style="font-family: Helvetica; font-size: 8px;fill: rgb(39%,45%,54%); stroke:none;" transform="translate(0,8) scale(1,-1)">Events match jobs by provider_message_id (logical link; no FK).</text>
 		</g>
 	</g>
 </svg>

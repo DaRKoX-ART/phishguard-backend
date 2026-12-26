@@ -12,6 +12,6 @@
 8. לבדוק health ואת פעולת read-only של דוחות אחרי הפריסה. לשלוח בדיקת דוא״ל רק לנמען שהסכים ובהרשאה נפרדת. SMS נשאר כבוי.
 9. rollback: להחזיר גרסת יישום קודמת במקרה תקלה; אין למחוק עמודת auth_version או לשחזר CASCADE אוטומטית. לקבוע טיפול בנתונים לאחר בדיקת מצב.
 
-תנאי הקבלה הסופי כולל הכרעה מתועדת בממצאים שנותרו פתוחים. קבלת ספק אינה מסירה לתיבה, ופתיחת pixel אינה הוכחה שאדם קרא את הדוא״ל.
+כל חמשת הממצאים הנותרים טופלו ונבדקו בענף המועמד; תנאי הקבלה הסופי כולל סקירת אדם והפעלת ייצור לפי production-activation-he.md. קבלת ספק אינה מסירה לתיבה, ופתיחת pixel אינה הוכחה שאדם קרא את הדוא״ל.
 
-סדר בניית מסמכים: build_university_assignment.py (אם רוצים לחדש את הבסיס), refresh_review_delivery.py, build_student_workbook.py, export_university_report.py, package_university_assignment.py. אין להריץ מחדש את בונה הבסיס אחרי העדכון בלי להריץ שוב את שלבי הרענון.
+סדר בניית מסמכים: build_university_assignment.py (רק אם רוצים לחדש את הבסיס), finalize_technical_review.py (מפעיל refresh פנימי ובודק ראיות CI), build_student_workbook.py, export_university_report.py, build_release_bundle.py ו-package_university_assignment.py. אין להריץ את refresh לבדו אחרי finalize; יש להריץ שוב finalize. המקורות האנושיים בתיקיית originals אינם נכתבים מחדש.

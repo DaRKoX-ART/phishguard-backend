@@ -1,5 +1,5 @@
 <!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><style>body{font-family:"Segoe UI",Arial,sans-serif;background:#edf2f7;color:#172b43;margin:0}main{max-width:1050px;margin:32px auto;background:white;padding:64px;line-height:1.85;box-shadow:0 16px 60px #18324914;border-radius:18px}h1{background:linear-gradient(125deg,#10253d,#234662);color:white;padding:48px 38px;border-radius:12px;font-size:34px;line-height:1.5;margin:0 0 34px}h2{color:#17374f;border-right:5px solid #148a94;padding-right:16px;margin-top:45px;font-size:25px}h3{color:#205773;margin-top:27px;font-size:20px}table{border-collapse:collapse;width:100%;font-size:14px;margin:24px 0;table-layout:fixed}td{border-bottom:1px solid #dce5ed;padding:13px 11px;vertical-align:top;overflow-wrap:anywhere}tr:nth-child(2n){background:#f0f5f9}tr:first-child{background:#16364f;color:white;font-weight:600}pre{overflow:auto;background:#f0f5f9;padding:20px;border-radius:10px;font-size:13px}a{color:#127d89}img{max-width:100%}p{margin:14px 0}@media print{main{padding:0;margin:0;box-shadow:none}body{background:white}h1{background:#10253d;-webkit-print-color-adjust:exact}h2,h3{break-after:avoid}tr{break-inside:avoid}}</style><main><h1>PhishGuard - מצגת לעריכת הצוות</h1>
-<p>טיוטת AI. אין אישור צוות או תוצאות סקר מומצאות.</p>
+<p>טיוטת AI; אישור סטודנטים ממתין.</p>
 <h2>שקופית 1: PhishGuard</h2>
 <p>תוכנית פיתוח ואיכות אג׳ילית</p>
 <p>טיוטת הצגה לעריכת הצוות</p>
@@ -63,19 +63,19 @@
 <p>הערות דובר: הבחירה היא המלצה לאישור הסטודנטים. לכל סיכון תוכנית מענה ומדד ניטור, ויש חלופה של סיכון גיבוי DB.</p>
 <p>ראיות: risk-management.md; risk-register.csv</p>
 <h2>שקופית 10: בדיקות ו-CI</h2>
-<p>54 בדיקות מקומיות עברו</p>
-<p>54 הורצו, 54 עברו, 0 נכשלו</p>
-<p>כיסוי מודולי Backend טעונים: 91.97% שורות</p>
-<p>TypeScript ובניית Frontend עברו</p>
-<p>הערות דובר: ריצת CI ישנה של 52 בדיקות היא ראיה היסטורית בלבד. השינויים הנוכחיים נמצאים בענף סקירה ולא בייצור. סקירה אנושית עדיין נדרשת.</p>
-<p>ראיות: evidence/backend-tests.tap; code-review.md</p>
+<p>64 Backend + 3 דפדפן + 5 PostgreSQL</p>
+<p>64 בדיקות Backend עברו</p>
+<p>כיסוי שורות Backend טעונות: 92.44%</p>
+<p>תחרות, דפדפן ו-52,500 שורות נבדקו</p>
+<p>הערות דובר: 64/64 Backend; 3 Chromium; 5 PostgreSQL. מקור commit: d83b66bce222ba350b148afbbf4cfcbf415a27bc. CI: https://github.com/DaRKoX-ART/phishguard-backend/actions/runs/51969169603. כיסוי אינו כולל את כל ה-Frontend. אין בדיקת מסירה חיה.</p>
+<p>ראיות: evidence/ci-51969169603; code-review.md</p>
 <h2>שקופית 11: Increment מקומי</h2>
-<p>תיקונים ממוקדים עם רגרסיה</p>
-<p>עסקה אטומית לקמפיין ונמענים</p>
-<p>בידוד .env בבדיקות</p>
-<p>בדיקת סיסמה בבתים וטווח תאריכים תקין</p>
-<p>הערות דובר: להראות rollback שמחזיר שם וטוקן מקוריים אחרי כשל. אין deploy אוטומטי. ביטול JWT תוקן בענף סקירה; תור עמיד עדיין פתוח.</p>
-<p>ראיות: code-review.md; transactions.test.ts</p>
+<p>כל חמשת הממצאים טופלו</p>
+<p>תור דוא״ל עמיד ואירועי מסירה חתומים</p>
+<p>CSP, token בזיכרון ובדיקות תחרות</p>
+<p>דוחות SQL מוגבלים ו-CSV זורם</p>
+<p>הערות דובר: הקוד ב-PR עבר CI. פריסה, secret, בדיקת מסירה אמיתית וסקירה אנושית עדיין ממתינים. אין הבטחת 100% זמינות.</p>
+<p>ראיות: technical-review-closure-he.md</p>
 <h2>שקופית 12: הדגמת תוכנה עובדת</h2>
 <p>תרחיש סינתטי ללא שליחה חיצונית</p>
 <p>ייבוא עובדים, preview אישי וטיוטת קמפיין</p>

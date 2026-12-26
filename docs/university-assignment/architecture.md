@@ -19,7 +19,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
- UI[React pages + sessionStorage] --> HTTP[api.ts request wrapper]
+ UI[React pages + memory token] --> HTTP[api.ts request wrapper]
  HTTP --> ROUTES[Express routes + auth + Zod]
  ROUTES --> DOMAIN[delivery / render / stats / ai]
  ROUTES --> DB[db.ts query + transaction]
@@ -36,6 +36,11 @@ erDiagram
  CAMPAIGNS ||--o{ RECIPIENTS : contains
  EMPLOYEES ||--o{ RECIPIENTS : targeted
  USERS ||--o{ AI_ACTIVITY : performs
+ CAMPAIGNS ||--o{ MAIL_CONTENT : freezes
+ TEMPLATES ||--o{ MAIL_CONTENT : snapshots
+ MAIL_CONTENT ||--o{ MAIL_JOBS : supplies
+ RECIPIENTS ||--o{ MAIL_JOBS : delivery
+ MAIL_EVENTS }o..o{ MAIL_JOBS : provider_message_id_logical
 ```
 
 users שומר id, email, name, password_hash, role. employees שומר שם, דוא״ל, מחלקה, שפה ופרטי קשר אופציונליים. templates שומר HTML, נושא ונתוני הדרכה. campaigns שומר תבנית, ערוץ ומצב. recipients שומר FK, token ייחודי וחותמות זמן. ai_activity שומר metadata של משימה ותוצאה. אין טבלת חברות ו-tenant_id. בדיקות בידוד חברות אינן חלות על המודל הנוכחי ואין לטעון שעברו.
@@ -50,14 +55,14 @@ sequenceDiagram
  U->>A: POST /auth/login (credentials)
  A->>D: user by normalized email
  A->>A: bcrypt compare
- A-->>U: JWT exp 8h + user
+ A-->>U: JWT exp 30m + auth_version + user
  U->>A: Authorization Bearer JWT
  A->>A: verify HS256
  A->>D: reload current role
  A-->>U: allow or 401/403
 ```
 
-JWT נשמר ב-sessionStorage. השרת בודק משתמש ותפקיד מחדש בכל בקשה. שינוי סיסמה כיום אינו מבטל JWT קיים, ואין MFA או שחזור עצמי. אין להציג CORS כתחליף להרשאה.
+בגרסת הסקירה JWT נשמר בזיכרון בלבד, עד 30 דקות. רענון הדף מנתק. השרת מאמת גם auth_version; שינוי סיסמה מבטל טוקנים קודמים. CSP ו-DOMPurify מצמצמים XSS; אין HttpOnly cookie, MFA או שחזור עצמי. CORS אינו תחליף להרשאה.
 
 | קבוצה | Admin | HR | Employee / public token |
 | --- | --- | --- | --- |
@@ -74,4 +79,4 @@ JWT נשמר ב-sessionStorage. השרת בודק משתמש ותפקיד מחד
 
 ## גבולות
 
-תור in-process והמתזמן תלויים בחיי השרת. אין עיבוד רב-instance בטוח או snapshot תבנית. אין webhook מסירה. אין בידוד חברות. SMS כבוי בפריסה הקודמת. אין שינוי בפריסה החיה במסגרת הכנת המשימה.
+תור הדוא״ל ותוכן השליחה נשמרים ב-PostgreSQL; worker משתמש ב-lease ובמפתח idempotency. mail_events שומר metadata חתום ומשויך ל-mail_jobs לפי provider_message_id, ללא FK כדי לאפשר webhook מוקדם. המתזמן עדיין דורש שרת פעיל; שינה דוחה את העבודה אך אינה מוחקת את התור. אין בידוד חברות, ו-SMS כבוי. הגרסה טרם נפרסה. ראו production-activation-he.md.
